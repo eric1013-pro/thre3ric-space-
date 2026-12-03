@@ -1,0 +1,95 @@
+// 데이터 연결: DKO와 같은 Firebase(overwatche3-6508d)의 같은 자리(artifacts/dko-overwatch-crew/public/data)를 읽고 써요.
+// 주소에 ?demo 를 붙이면 연결 없이 예시 데이터로 움직여요 (화면 확인 · 테스트용).
+import { accountKey, emailOf, padPw, isBanned, type Member } from './core'
+
+export type Unsub = () => void
+export interface Backend {
+  mode: 'firebase' | 'demo'
+  uid: string | null
+  restore(): Promise<Member | null>
+  login(id: string, pw: string): Promise<Member>
+  logout(): Promise<void>
+  sub(col: string, cb: (rows: any[]) => void): Unsub
+  subDoc(col: string, id: string, cb: (row: any | null) => void): Unsub
+  get(col: string, id: string): Promise<any | null>
+  add(col: string, obj: any): Promise<string>
+  set(col: string, id: string, obj: any): Promise<void>
+  update(col: string, id: string, patch: any): Promise<void>
+  remove(col: string, id: string): Promise<void>
+  inc(col: string, id: string, field: string, n: number): Promise<void>
+}
+
+const CFG = {
+  apiKey: 'AIzaSyDSKD8s5zrfSWsakM01pyRmuTRHa7vmZgA',
+  authDomain: 'overwatche3-6508d.firebaseapp.com',
+  projectId: 'overwatche3-6508d',
+  storageBucket: 'overwatche3-6508d.firebasestorage.app',
+  messagingSenderId: '462686197585',
+  appId: '1:462686197585:web:0a23aee3fa142f149ca570',
+}
+const P = 'artifacts/dko-overwatch-crew/public/data/'
+
+export class AuthErr extends Error { constructor(public code: string, msg: string) { super(msg) } }
+
+export async function createFirebase(): Promise<Backend> {
+  const [{ initializeApp }, A, F] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')])
+  const app = initializeApp(CFG)
+  const auth = A.getAuth(app)
+  const db = F.getFirestore(app)
+  const col = (c: string) => F.collection(db, P + c)
+  const ref = (c: string, id: string) => F.doc(db, P + c + '/' + id)
+  const getMember = async (uid: string) => { const s = await F.getDoc(ref('members', uid)); return s.exists() ? ({ ...(s.data() as any), id: s.id } as Member) : null }
+  const B: Backend = {
+    mode: 'firebase', uid: null,
+    restore: () => new Promise(res => { const off = A.onAuthStateChanged(auth, async u => { off(); if (!u) return res(null); try { const m = await getMember(u.uid); if (!m || isBanned(m)) { if (m) await A.signOut(auth); return res(null) } B.uid = u.uid; res(m) } catch { res(null) } }) }),
+    async login(id, pw) {
+      const key = accountKey(id); if (!key) throw new AuthErr('empty', 'DKO 아이디를 적어 주세요.')
+      let ek = key
+      try { const ad = await F.getDoc(ref('accounts', encodeURIComponent(key))); if (!ad.exists()) throw new AuthErr('notFound', '이 아이디로 가입한 DKO 계정이 없어요. DKO 앱에서 먼저 가입해 주세요.'); const d: any = ad.data(); if (d && d.of) ek = d.of }
+      catch (e: any) { if (e instanceof AuthErr) throw e; throw new AuthErr('network', '연결이 불안정해요. 잠시 뒤 다시 해 주세요.') }
+      try { await A.signInWithEmailAndPassword(auth, emailOf(ek), padPw(pw)) }
+      catch (e: any) { if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(e && e.code)) throw new AuthErr('wrong', '비밀번호가 맞지 않아요.'); throw new AuthErr('network', '로그인하지 못했어요. 잠시 뒤 다시 해 주세요.') }
+      const m = await getMember(auth.currentUser!.uid)
+      if (!m) { await A.signOut(auth); throw new AuthErr('notFound', 'DKO 회원 정보를 찾지 못했어요. DKO 앱에서 한 번 로그인해 주세요.') }
+      if (isBanned(m)) { await A.signOut(auth); throw new AuthErr('banned', '운영진이 이용을 잠시 제한했어요.') }
+      B.uid = m.id; return m
+    },
+    async logout() { await A.signOut(auth); B.uid = null },
+    sub: (c, cb) => F.onSnapshot(col(c), s => cb(s.docs.map(d => ({ ...(d.data() as any), id: d.id }))), () => cb([])),
+    subDoc: (c, id, cb) => F.onSnapshot(ref(c, id), s => cb(s.exists() ? { ...(s.data() as any), id: s.id } : null), () => cb(null)),
+    get: async (c, id) => { const s = await F.getDoc(ref(c, id)); return s.exists() ? { ...(s.data() as any), id: s.id } : null },
+    add: async (c, o) => (await F.addDoc(col(c), o)).id,
+    set: (c, id, o) => F.setDoc(ref(c, id), o),
+    update: (c, id, p) => F.updateDoc(ref(c, id), p),
+    remove: (c, id) => F.deleteDoc(ref(c, id)),
+    inc: (c, id, f, n) => F.setDoc(ref(c, id), { [f]: F.increment(n) }, { merge: true }),
+  }
+  return B
+}
+
+/* ───────── 예시 데이터 (?demo) ───────── */
+export function createDemo(seed: () => Record<string, any[]>, me: Member): Backend {
+  const data: Record<string, any[]> = seed()
+  const subs: Record<string, Set<(r: any[]) => void>> = {}
+  const emit = (c: string) => { const L = data[c] || []; (subs[c] || new Set()).forEach(f => f(L.map(x => ({ ...x })))); docSubs.forEach(s => { if (s.c === c) s.cb(L.find(x => x.id === s.id) || null) }) }
+  const docSubs = new Set<{ c: string; id: string; cb: (r: any) => void }>()
+  const later = (f: () => void) => setTimeout(f, 30)
+  const id = () => Math.random().toString(36).slice(2, 12)
+  const setPath = (o: any, path: string, v: any) => { const ps = path.split('.'); let t = o; ps.slice(0, -1).forEach(k => { t = t[k] = t[k] || {} }); t[ps[ps.length - 1]] = v }
+  const B: Backend = {
+    mode: 'demo', uid: null,
+    async restore() { if (sessionStorage.getItem('t3-demo-out')) return null; B.uid = me.id; return data.members.find(x => x.id === me.id) },
+    async login() { sessionStorage.removeItem('t3-demo-out'); B.uid = me.id; return data.members.find(x => x.id === me.id) },
+    async logout() { sessionStorage.setItem('t3-demo-out', '1'); B.uid = null },
+    sub(c, cb) { (subs[c] = subs[c] || new Set()).add(cb); later(() => cb((data[c] || []).map(x => ({ ...x })))); return () => subs[c].delete(cb) },
+    subDoc(c, i, cb) { const s = { c, id: i, cb }; docSubs.add(s); later(() => cb((data[c] || []).find(x => x.id === i) || null)); return () => docSubs.delete(s) },
+    async get(c, i) { const x = (data[c] || []).find(x => x.id === i); return x ? { ...x } : null },
+    async add(c, o) { const nid = id(); (data[c] = data[c] || []).push({ ...o, id: nid }); later(() => emit(c)); return nid },
+    async update(c, i, p) { const x = (data[c] || []).find(x => x.id === i); if (!x) throw new Error('없음'); Object.entries(p).forEach(([k, v]) => k.includes('.') ? setPath(x, k, v) : (x[k] = v)); later(() => emit(c)) },
+    async set(c, i, o) { const L = (data[c] = data[c] || []); const k = L.findIndex(x => x.id === i); if (k >= 0) L[k] = { ...o, id: i }; else L.push({ ...o, id: i }); later(() => emit(c)) },
+    async remove(c, i) { data[c] = (data[c] || []).filter(x => x.id !== i); later(() => emit(c)) },
+    async inc(c, i, f, n) { const x = (data[c] || []).find(x => x.id === i); if (x) x[f] = (+x[f] || 0) + n; later(() => emit(c)) },
+  }
+  ;(window as any).__t3demo = { data, emit }
+  return B
+}
