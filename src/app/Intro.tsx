@@ -52,7 +52,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
           <g clipPath="url(#i3c)" className="i3-shine"><g transform="skewX(-16)"><rect className="i3-sweep" x="0" y="-20" width="46" height="140" fill="url(#i3s)" /></g></g>
         </svg>
         <p className="mt-[12%] flex whitespace-nowrap text-[clamp(15px,4.6vw,20px)] font-light uppercase text-white/85">
-          {WORD.map((c, i) => <span key={i} className={'i3-ch' + (i === 3 || i === 4 ? ' i3-e3 font-semibold' : '')} style={{ ['--i' as string]: i }}>{i === 4 ? <span className="inline-block -scale-x-100">E</span> : c}</span>)}
+          {WORD.map((c, i) => <span key={i} className={'i3-ch' + (i === 3 || i === 4 ? ' i3-e3 font-semibold' : '')} style={{ ['--i' as string]: i }}>{i === 4 ? <span className="inline-block -scale-x-100" style={{ letterSpacing: 0, marginLeft: '.04em', marginRight: '.42em' }}>E</span> : c}</span>)}
         </p>
         <p className="i3-sub mt-2.5 flex items-center gap-3 text-[11px] font-semibold uppercase text-mist">
           <i className="i3-rule h-px w-6" />SPACE<i className="i3-rule h-px w-6" />
