@@ -37,6 +37,8 @@ export default function Shell() {
   // 고른 스튜디오가 내 것이 아니면(지워졌거나 남의 것) 내 첫 스튜디오로
   const cur = mine.find(S => S.id === sid) || (isAdmin ? studios.find(S => S.id === sid) : undefined) || mine[0]
   useEffect(() => { if (cur && cur.id !== sid) setSidS(cur.id) }, [cur && cur.id])
+  // 올리기 · 발표 화면에선 아래 탭 바를 내려요 (화면 아래 버튼을 가리지 않게)
+  useEffect(() => { document.documentElement.classList.toggle('in-page', stack.length > 0) }, [stack.length])
   useEffect(() => { try { sessionStorage.setItem('s3-tab', tab); if (sid) localStorage.setItem('s3-sid', sid) } catch { } }, [tab, sid])
   useEffect(() => { const f = () => { const p = parseHash(); if (p.sid) setSidS(p.sid); if (p.page) setStack([p.page]) }; window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f) }, [])
   useEffect(() => {

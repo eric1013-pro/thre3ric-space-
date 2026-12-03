@@ -298,3 +298,5 @@ html.in-dko { background: transparent !important; }
 .rd-col { scroll-snap-align: start; }
 .live-on { animation: liveOn 1.6s ease-in-out infinite; }
 @keyframes liveOn { 50% { box-shadow: 0 0 0 6px rgba(255,59,92,.18); } }
+
+html.in-page .tabbar { transform: translateY(140%); opacity: 0; pointer-events: none; }
