@@ -2,6 +2,7 @@
 import { type CSSProperties } from 'react'
 import { Upload, Radio, ExternalLink, ChevronRight, Play, Heart, Star, Users, MessageSquare, Map as MapIc } from 'lucide-react'
 import { GlassButton } from '@/components/liquid-glass'
+import { openStore } from '@/lib/bridge'
 import { useStore } from '@/lib/store'
 import { ago, avg, fnum, liveOn, nLikes, roadProg, type Studio } from '@/lib/core'
 import { AppIcon, StudioLogo, cx } from '../ui'
@@ -88,8 +89,8 @@ export default function Home({ S, mine }: { S: Studio; mine: Studio[] }) {
       </section>}
 
       <div className="mt-8 px-5">
-        <a href={STORE_URL + '#/studio/' + S.id} target="_blank" rel="noopener" className="press flex items-center justify-between rounded-card bg-[#1F2937]/60 px-4 py-3.5 text-[14px] font-bold text-white ring-1 ring-white/[0.06]">
-          <span>THRE3RIC STORE에서 내 스튜디오 보기</span><ExternalLink size={16} className="text-mist" /></a>
+        <button type="button" onClick={() => openStore('#/studio/' + S.id)} className="press flex items-center justify-between rounded-card bg-[#1F2937]/60 px-4 py-3.5 text-[14px] font-bold text-white ring-1 ring-white/[0.06]">
+          <span>THRE3RIC STORE에서 내 스튜디오 보기</span><ExternalLink size={16} className="text-mist" /></button>
       </div>
     </>
   )

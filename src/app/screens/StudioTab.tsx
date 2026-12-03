@@ -1,6 +1,7 @@
 // 스튜디오: 이름 · 상징 · 색 · 소개 · 사이트 · 함께 만드는 크루 · 새 스튜디오 · 설정
 import { useEffect, useState } from 'react'
 import { ExternalLink, LogOut, Plus, X, Search, Save } from 'lucide-react'
+import { openStore } from '@/lib/bridge'
 import { GlassButton } from '@/components/liquid-glass'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { logout, space, useStore } from '@/lib/store'
@@ -9,7 +10,6 @@ import { GLY } from '@/lib/sandbox'
 import { Gly, StudioLogo, cx } from '../ui'
 import { useNav } from '../nav'
 import Head from './Head'
-import { STORE_URL } from './Home'
 
 export const EMO = Object.keys(GLY).slice(0, 16)
 export const COLS: [string, string][] = [['#EC4899', '#1F2937'], ['#22D3EE', '#164E63'], ['#F472B6', '#831843'], ['#FF8A3D', '#C93800'], ['#5B8CFF', '#2B3FB8'], ['#9B6BFF', '#4A22B8'], ['#29C27F', '#0E7A4E'], ['#FFC233', '#B05A00'], ['#F1F5F9', '#334155'], ['#64748B', '#121212']]
@@ -69,7 +69,7 @@ export default function StudioTab({ S }: { S: Studio }) {
         </div>
         {!fresh && <button type="button" onClick={() => window.dispatchEvent(new Event('s3-new-studio'))} className="press flex h-12 items-center justify-center gap-2 rounded-btn bg-white/[0.07] text-[14.5px] font-bold text-white"><Plus size={17} />스튜디오 하나 더 열기</button>}
         <div className="grid grid-cols-2 gap-2.5">
-          <a href={STORE_URL + (fresh ? '' : '#/studio/' + S.id)} target="_blank" rel="noopener" className="press flex h-12 items-center justify-center gap-2 rounded-btn bg-[#164E63] text-[14px] font-bold text-[#A5F3FC]"><ExternalLink size={16} />스토어에서 보기</a>
+          <button type="button" onClick={() => openStore((fresh ? '' : '#/studio/' + S.id))} className="press flex h-12 items-center justify-center gap-2 rounded-btn bg-[#164E63] text-[14px] font-bold text-[#A5F3FC]"><ExternalLink size={16} />스토어에서 보기</button>
           <button type="button" onClick={() => logout()} className="press flex h-12 items-center justify-center gap-2 rounded-btn bg-navy text-[14px] font-bold text-ice"><LogOut size={16} />로그아웃</button>
         </div>
         {mode === 'demo' && <p className="text-center text-[12px] text-mist/70">지금은 예시 데이터로 보고 있어요 (주소의 ?demo)</p>}

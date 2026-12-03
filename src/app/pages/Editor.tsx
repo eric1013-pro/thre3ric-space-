@@ -15,7 +15,7 @@ import { GLY } from '@/lib/sandbox'
 import { AppIcon, Gly, StudioLogo, cx, sinkDialog } from '../ui'
 import { useNav } from '../nav'
 import PageHead from './PageHead'
-import { STORE_URL } from '../screens/Home'
+import { openStore } from '@/lib/bridge'
 
 const STEPS = ['올리기', '꾸미기', '소개', '공개']
 const PAL: [string, string][] = [['#EC4899', '#1F2937'], ['#22D3EE', '#164E63'], ['#F472B6', '#831843'], ['#FF8A3D', '#C93800'], ['#5B8CFF', '#2B3FB8'], ['#9B6BFF', '#4A22B8'], ['#29C27F', '#0E7A4E'], ['#FFC233', '#B05A00'], ['#F1F5F9', '#334155'], ['#64748B', '#121212']]
@@ -318,7 +318,7 @@ function Done({ S, id, edit, title }: { S: Studio; id: string; edit: boolean; ti
         <h1 className="rise mt-7 text-[28px] font-black tracking-[-0.03em] text-white" style={{ '--d': '200ms' } as CSSProperties}>{edit ? '업데이트했어요' : '공개했어요!'}</h1>
         <p className="rise mt-2 text-[15px] leading-relaxed text-mist" style={{ '--d': '280ms' } as CSSProperties}>"{title}"이(가) THRE3RIC STORE에 {edit ? '새 모습으로 바뀌었어요' : '올라갔어요'}.<br />크루가 바로 열 수 있어요.</p>
         <div className="rise mt-7 flex w-full flex-col gap-2.5" style={{ '--d': '360ms' } as CSSProperties}>
-          <a href={STORE_URL + '#/app/' + id} target="_blank" rel="noopener" className="press flex h-12 items-center justify-center gap-2 rounded-btn bg-pink text-[15px] font-extrabold text-white shadow-[0_12px_26px_-12px_rgba(236,72,153,.9)]"><ExternalLink size={17} />스토어에서 보기</a>
+          <button type="button" onClick={() => openStore('#/app/' + id)} className="press flex h-12 items-center justify-center gap-2 rounded-btn bg-pink text-[15px] font-extrabold text-white shadow-[0_12px_26px_-12px_rgba(236,72,153,.9)]"><ExternalLink size={17} />스토어에서 보기</button>
           <button type="button" onClick={() => { nav.pop(); nav.setTab('road') }} className="press flex h-12 items-center justify-center gap-2 rounded-btn bg-[#164E63] text-[15px] font-bold text-[#A5F3FC]"><MapIc size={17} />다음 계획을 로드맵에</button>
           <button type="button" onClick={() => nav.pop()} className="press h-12 rounded-btn bg-navy text-[15px] font-bold text-ice">닫기</button>
         </div>

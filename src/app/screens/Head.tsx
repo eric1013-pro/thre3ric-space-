@@ -1,6 +1,8 @@
 // 탭 위 큰 제목 + 스튜디오 바꾸기(스쿼클 메뉴)
 import { type ReactNode } from 'react'
-import { Check, Plus, LogOut } from 'lucide-react'
+import { Check, Plus, LogOut, ChevronLeft } from 'lucide-react'
+import { GlassButton } from '@/components/liquid-glass'
+import { inDko, toDko } from '@/lib/bridge'
 import { logout, useStore } from '@/lib/store'
 import { canEdit, type Studio } from '@/lib/core'
 import { SqHead, SqItem, SqMenu, SqSep } from '../SqMenu'
@@ -14,6 +16,7 @@ export default function Head({ title, sub, S }: { title: ReactNode; sub?: ReactN
   return (
     <header className="relative z-10 flex items-end justify-between gap-3 px-5 pb-4 pt-[calc(var(--sat)+22px)]">
       <div className="head-in min-w-0">
+        {inDko() && <GlassButton material="tinted" size="sm" className="mb-2.5 rounded-ctl bg-pink !pl-2 !pr-3 !text-white shadow-[0_6px_16px_-6px_rgba(236,72,153,.9)]" icon={<ChevronLeft />} iconPosition="start" onClick={toDko} pull={false}>DKO</GlassButton>}
         {sub && <p className="mb-0.5 truncate text-[12.5px] font-bold tracking-[0.04em] text-mist">{sub}</p>}
         <h1 className="truncate text-[34px] font-black leading-[1.12] tracking-[-0.03em] text-white">{title}</h1>
       </div>
@@ -26,7 +29,7 @@ export default function Head({ title, sub, S }: { title: ReactNode; sub?: ReactN
           ))}
           <SqSep />
           <SqItem i={mine.length} onSelect={() => { nav.setTab('studio'); setTimeout(() => window.dispatchEvent(new Event('s3-new-studio')), 60) }}><Plus />새 스튜디오 열기</SqItem>
-          <SqItem i={mine.length + 1} danger onSelect={() => logout()}><LogOut />로그아웃</SqItem>
+          {inDko() ? <SqItem i={mine.length + 1} onSelect={() => toDko()}><ChevronLeft />DKO로 돌아가기</SqItem> : <SqItem i={mine.length + 1} danger onSelect={() => logout()}><LogOut />로그아웃</SqItem>}
         </SqMenu>
       </div>
     </header>

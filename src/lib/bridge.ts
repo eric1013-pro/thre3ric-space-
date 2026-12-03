@@ -20,7 +20,7 @@ export function inDko() {
   return embedded
 }
 
-type Msg = { t3: 'close' } | { t3: 'studio'; id?: string; edit?: string } | { t3: 'mode'; k: string } | { t3: 'shop' } | { t3: 'ready' } | { t3: 'hash'; h: string } | { t3: 'drag'; x: number; anim: boolean } | { t3: 'rooms'; q: number } | { t3: 'share'; q: number; room: string; it: ShareIt; note: string } | { t3: 'write'; it: ShareIt; note: string }
+type Msg = { t3: 'store'; hash: string } | { t3: 'close' } | { t3: 'studio'; id?: string; edit?: string } | { t3: 'mode'; k: string } | { t3: 'shop' } | { t3: 'ready' } | { t3: 'hash'; h: string } | { t3: 'drag'; x: number; anim: boolean } | { t3: 'rooms'; q: number } | { t3: 'share'; q: number; room: string; it: ShareIt; note: string } | { t3: 'write'; it: ShareIt; note: string }
 const send = (m: Msg) => { try { window.parent.postMessage(m, location.origin === 'null' ? '*' : location.origin) } catch { window.parent.postMessage(m, '*') } }
 
 /** DKO로 돌아가요: DKO 안이면 창을 닫고, 따로 열었으면 DKO로 가요. */
@@ -63,3 +63,7 @@ export async function dkoRooms(): Promise<Room[] | null> { if (!inDko()) return 
 export async function dkoShare(room: string, it: ShareIt, note: string): Promise<boolean> { const r = await ask<{ ok: boolean }>({ t3: 'share', room, it, note }, 6000); return !!(r && r.ok) }
 /** DKO 커뮤니티 글쓰기를 카드 · 한마디를 채운 채로 열어요 (스토어는 닫혀요) */
 export function dkoWrite(it: ShareIt, note: string) { send({ t3: 'write', it, note }) }
+
+export const STORE_URL = 'https://eric1013-pro.github.io/thre3ric-store/'
+/** 스토어에서 보기: DKO 안이면 DKO 안의 스토어로, 아니면 새 창으로 */
+export function openStore(hash = '') { if (inDko()) send({ t3: 'store', hash } as any); else window.open(STORE_URL + hash, '_blank', 'noopener') }

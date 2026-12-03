@@ -6,6 +6,7 @@ import { canEdit, type Work } from '@/lib/core'
 import { NavCtx, type Nav, type Page, type Tab } from './nav'
 import { TabIcon } from './TabIcons'
 import { useEdgeSwipe } from './swipe'
+import { dragDko, inDko, listenDko, toDko } from '@/lib/bridge'
 import Home from './screens/Home'
 import Works from './screens/Works'
 import RoadTab from './screens/RoadTab'
@@ -34,6 +35,8 @@ export default function Shell() {
   const [stack, setStack] = useState<Page[]>(() => first.current.page ? [first.current.page] : [])
   const [play, setPlay] = useState<Work | null>(null)
   const scrollers = useRef<Record<string, HTMLElement | null>>({})
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => { listenDko() }, [])
   // 고른 스튜디오가 내 것이 아니면(지워졌거나 남의 것) 내 첫 스튜디오로
   const cur = mine.find(S => S.id === sid) || (isAdmin ? studios.find(S => S.id === sid) : undefined) || mine[0]
   useEffect(() => { if (cur && cur.id !== sid) setSidS(cur.id) }, [cur && cur.id])
@@ -58,11 +61,13 @@ export default function Shell() {
     preview: w => setPlay(w),
   }), [tab, stack, cur && cur.id])
 
+  // DKO 안에서 열었으면: 첫 화면에서 왼쪽 끝을 밀면 DKO로 돌아가요
+  useEdgeSwipe(root, toDko, { enabled: ready && !!cur && inDko() && stack.length === 0 && !play, move: dragDko })
   if (!ready) return <div className="fixed inset-0 grid place-items-center bg-abyss"><span className="size-8 animate-spin rounded-ctl border-2 border-pink/30 border-t-pink" /></div>
   if (!cur) return <NavCtx.Provider value={nav}><Onboard /></NavCtx.Provider>
   return (
     <NavCtx.Provider value={nav}>
-      <div className="shell fixed inset-0 overflow-hidden bg-abyss">
+      <div ref={root} className="shell fixed inset-0 overflow-hidden bg-abyss">
         <span aria-hidden className="amb" />
         {TABS.map(([k]) => (
           <section key={k} ref={el => { scrollers.current[k] = el }} className={'tab-scroll absolute inset-0 overflow-y-auto overscroll-contain' + (k === tab ? ' on' : '')} hidden={k !== tab} aria-hidden={k !== tab}>
