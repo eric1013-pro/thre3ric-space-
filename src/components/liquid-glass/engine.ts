@@ -2167,6 +2167,8 @@ function createEngine(): GlassEngine | null {
       const found: { b: Melt; gap: number; k: number; join: number }[] = []
       for (const b of pool) {
         if (b === a || a.host.contains(b.host) || b.host.contains(a.host)) continue
+        // E3: glass on different layers (a page over the tab beneath it, the player, a sheet) never melts together.
+        if (a.host.closest('[data-glass-scope]') !== b.host.closest('[data-glass-scope]')) continue
         const soft = cohesionSoftness(Math.min(a.rest, b.rest))
         if (soft <= 0) continue
         const gap = Math.max(Math.abs(b.x - a.x) - a.hx - b.hx, Math.abs(b.y - a.y) - a.hy - b.hy)

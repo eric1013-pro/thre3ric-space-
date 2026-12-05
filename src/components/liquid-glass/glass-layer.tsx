@@ -268,6 +268,8 @@ const GROW_WIDE = 128
 
 /** The CSS the glass relies on. Rendered once per page by <GlassStyles /> (React 19 dedupes it). */
 export const GLASS_CSS = `
+/* E3: React가 이 <style>을 <head> 맨 앞으로 올려요. 층 이름이 여기서 처음 나오면 순서가 뒤바뀌어(components가 base보다 약해져) 버튼 모양이 깨지니, 순서를 먼저 선언해요. */
+@layer properties, theme, base, components, utilities;
 /* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
 @layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */

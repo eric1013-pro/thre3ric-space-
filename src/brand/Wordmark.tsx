@@ -28,7 +28,7 @@ export const E3: Glyph = {
 }
 
 export type Accent = { hi: string; mid: string; lo: string; deep: string; glow: string }
-export const STORE_ACCENT: Accent = { hi: '#E4F5FF', mid: '#8FCBFF', lo: '#4D8FE6', deep: '#2456B8', glow: '#6FB6FF' }
+export const STORE_ACCENT: Accent = { hi: '#EAF6FF', mid: '#B9DEFF', lo: '#5BAFF9', deep: '#1579E6', glow: '#5BAFF9' }
 export const SPACE_ACCENT: Accent = { hi: '#FFE4F2', mid: '#F9A8D4', lo: '#EC4899', deep: '#9D174D', glow: '#EC4899' }
 
 const GAP = 14
@@ -100,7 +100,7 @@ export function E3Mark({ size = 40, accent = STORE_ACCENT, glow = true, classNam
 /** 앱 아이콘: 깊은 남색 판 위에 빛나는 E3, 아래에 진열대 한 줄 (STORE) */
 export function StoreAppIcon({ size = 64, radius = 0.235 }: { size?: number; radius?: number }) {
   return (
-    <span className="relative inline-grid place-items-center overflow-hidden" style={{ width: size, height: size, borderRadius: size * radius, background: 'linear-gradient(160deg,#0B3A7A 0%,#052659 45%,#021024 100%)', boxShadow: 'inset 0 1px 0 rgba(193,232,255,.35), inset 0 0 0 1px rgba(193,232,255,.12)' }}>
+    <span className="relative inline-grid place-items-center overflow-hidden" style={{ width: size, height: size, borderRadius: size * radius, background: 'linear-gradient(160deg,#0D3E7C 0%,#0A1F44 45%,#020814 100%)', boxShadow: 'inset 0 1px 0 rgba(193,232,255,.35), inset 0 0 0 1px rgba(193,232,255,.12)' }}>
       <span className="absolute inset-0" style={{ background: 'radial-gradient(70% 50% at 50% 38%, rgba(125,160,202,.45), transparent 70%)' }} />
       <E3Mark size={size * 0.62} />
       <span className="absolute rounded-full" style={{ left: '24%', right: '24%', bottom: '19%', height: Math.max(2, size * 0.045), background: 'linear-gradient(90deg,transparent,#C1E8FF,transparent)', opacity: 0.85 }} />

@@ -1,20 +1,39 @@
-// 화면 이동 (탭 · 쌓이는 페이지)
+// 화면 이동: 두 세계(STORE · SPACE) × 탭 × 쌓이는 페이지
 import { createContext, useContext } from 'react'
-import type { Work } from '@/lib/core'
+import type { Studio, Work } from '@/lib/core'
 
-export type Tab = 'home' | 'works' | 'road' | 'fb' | 'studio'
-export type Page = { k: 'edit'; id?: string; step?: number } | { k: 'host' }
+export type StoreTab = 'today' | 'apps' | 'games' | 'search'
+export type SpaceTab = 'home' | 'works' | 'road' | 'team' | 'stats'
+export type From = { from?: HTMLElement | null }
+/** 카드가 펼쳐지는 전환: 누른 카드의 자리 · 곡률 */
+export type Fr = { x: number; y: number; w: number; h: number; r: number }
+export const rectOf = (el?: HTMLElement | null): Fr | undefined => { if (!el || !el.isConnected) return; const b = el.getBoundingClientRect(); if (!b.width || b.bottom < 0 || b.top > innerHeight) return; const c = getComputedStyle(el).borderTopLeftRadius; return { x: b.left, y: b.top, w: b.width, h: b.height, r: c.endsWith('%') ? Math.min(b.width, b.height) * parseFloat(c) / 100 : parseFloat(c) || 0 } }
+export type Page =
+  | { k: 'app'; id: string; buy?: boolean; fr?: Fr }
+  | { k: 'dev'; id: string; sec?: 'road' | 'news' | 'test'; fr?: Fr }
+  | { k: 'list'; title: string; ids: string[]; rank?: boolean }
+  | { k: 'edit'; id?: string; step?: number }
+  | { k: 'news' }
+  | { k: 'studio'; fresh?: boolean }
+  | { k: 'help'; topic?: string }
+  | { k: 'review' }
 export type Nav = {
-  tab: Tab
-  setTab: (t: Tab) => void
-  sid: string | null
-  setSid: (id: string) => void
+  tab: StoreTab; stab: SpaceTab
+  setTab: (t: StoreTab) => void
+  setSTab: (t: SpaceTab) => void
   stack: Page[]
   push: (p: Page) => void
   pop: () => void
+  openApp: (w: Work, o?: { buy?: boolean } & From) => void
+  openDev: (S: Studio | string, o?: { sec?: 'road' | 'news' | 'test' } & From) => void
+  run: (w: Work, o?: From) => void
+  preview: (w: Work & { _code?: string; _test?: { rid: string; sid: string; ph?: string | null; v?: number } }, o?: From) => void
+  list: (title: string, L: Work[], rank?: boolean) => void
   edit: (id?: string, step?: number) => void
-  host: () => void
-  preview: (w: Work) => void
+  goSpace: (t?: SpaceTab) => void
+  goStore: () => void
 }
 export const NavCtx = createContext<Nav>(null as any)
 export const useNav = () => useContext(NavCtx)
+export const PageBack = createContext<() => void>(() => {})
+export const usePageBack = () => useContext(PageBack)
