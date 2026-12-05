@@ -45,7 +45,7 @@
     me: function () { return inE3 ? ask(function (k) { return { t3me: k } }, null, null, 3000) : Promise.resolve(null) },
     balance: function () { return inE3 ? ask(function (k) { return { t3bal: k } }, null, null, 3000) : Promise.resolve(null) },
     pay: function (n, item) {
-      n = Math.round(+n || 0); item = String(item || '아이템').slice(0, 40)
+      n = Math.round(+n || 0); item = String(item || 'item').slice(0, 40)
       if (n <= 0) return Promise.resolve({ ok: false, why: 'amount' })
       if (inE3) return ask(function (k) { return { t3pay: { id: k, n: n, item: item } } }, null, { ok: false, why: 'timeout' }, 120000)
       // E3 밖: 결제 창을 열고, 그 창이 결과를 보내 줘요
