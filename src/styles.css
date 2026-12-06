@@ -164,14 +164,17 @@ html.playing .tabbar, html.in-page .tabbar { transform: translateY(140%); opacit
 .tb-i { transition: color .3s ease, flex-grow .5s var(--swift), flex-basis .5s var(--swift), opacity .3s ease, height .45s var(--swift), min-width .5s var(--swift); min-width: 0; flex: 1 1 0; }
 .tb-i .tb-l { transition: opacity .25s ease, max-height .4s var(--swift), margin .4s var(--swift); max-height: 14px; overflow: hidden; }
 /* 스크롤하면 작아져요: 지금 탭 하나만 남고 글자가 숨어요 (올리거나 누르면 다시 펴져요) */
+.tbn .tb[role=tablist] { max-width: var(--tbw, 480px); }
 .tb.mini { max-width: 76px !important; }
 .tb-i { overflow: hidden; }
 .tb.mini .tb-i:not([aria-selected=true]) { flex: 0 0 0px; opacity: 0; pointer-events: none; }
 .tb.mini .tb-i[aria-selected=true] { flex: 0 0 66px; }
 .tb.mini .tb-i { height: 46px !important; }
 .tb.mini .tb-l { opacity: 0; max-height: 0; margin-top: -3px; }
-.tb-side { transition: transform .5s var(--swift), opacity .3s; }
-.tbn .tb-side.mini { transform: scale(.86); }
+.tb-side { width: 64px; height: 64px; transition: width .5s var(--swift), height .5s var(--swift), transform .5s var(--swift), opacity .3s, background-color .6s ease; }
+.tb-side .tb-l { transition: opacity .25s ease, max-height .4s var(--swift); max-height: 14px; overflow: hidden; }
+.tbn .tb-side.mini { width: 56px; height: 56px; }
+.tbn .tb-side.mini .tb-l { opacity: 0; max-height: 0; }
 .tb-i .tb-ic { transition: transform .5s cubic-bezier(.3,1.5,.5,1); }
 .tb-i:active .tb-ic { transform: scale(.86); transition-duration: .12s; }
 .ti.on { animation: tiPop .5s cubic-bezier(.3,1.5,.5,1); }
@@ -343,7 +346,9 @@ input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; 
 .gly-cell { animation: glyIn .42s cubic-bezier(.3,1.4,.5,1) backwards; animation-delay: var(--d, 0ms); }
 @keyframes glyIn { from { opacity: 0; transform: scale(.6) } }
 /* 분류 칩 줄: 유리 렌즈가 지나가는 얕은 홈 */
-.cat-track { background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line), inset 0 1px 2px rgba(0,0,0,.18); }
+.cat-track { background: transparent; }
+.cat-chip { background: color-mix(in oklab, var(--c-card) 82%, transparent); box-shadow: inset 0 0 0 1px var(--c-line); }
+.cat-chip.on { box-shadow: none; }
 /* 도움말: 유리 타일이 비칠 색면 (세계 색 오로라) */
 .help-bg { background: radial-gradient(120% 60% at 90% 0%, color-mix(in oklab, var(--c-acc) 38%, transparent), transparent 60%), radial-gradient(90% 50% at 0% 40%, color-mix(in oklab, var(--c-cy) 22%, transparent), transparent 65%), var(--c-bg); }
 .help-acc [data-glass-accordion-item] { color: var(--c-tx); }
@@ -355,3 +360,164 @@ input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; 
 .flt-trig { background: var(--c-navy) !important; color: var(--c-tx) !important; border-color: var(--c-line) !important; }
 .flt-trig.on { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c-acctx) 55%, transparent); }
 .flt-menu { color: var(--c-tx) !important; }
+
+/* ══════════ THRE3RIC WALLET ══════════ */
+.wallet-bg { background: radial-gradient(120% 50% at 80% 0%, color-mix(in oklab, var(--c-acc) 30%, transparent), transparent 60%), var(--c-bg); }
+.w-big { box-shadow: 0 24px 50px -24px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.18), inset 0 1px 0 rgba(255,255,255,.35); animation: wIn .6s cubic-bezier(.3,1.3,.5,1) backwards; }
+@keyframes wIn { from { opacity: .3; transform: translateY(26px) scale(.94) } }
+.w-drift { background: radial-gradient(60% 80% at 20% 10%, rgba(255,255,255,.22), transparent 60%), radial-gradient(50% 60% at 90% 100%, rgba(255,255,255,.12), transparent 60%); background-size: 180% 180%; animation: wDrift 12s ease-in-out infinite alternate; }
+@keyframes wDrift { from { background-position: 0% 0% } to { background-position: 100% 100% } }
+.w-mini { box-shadow: 0 14px 30px -18px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.16); transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
+.w-mini:active { transform: scale(.96) }
+.rw-entry { background: linear-gradient(120deg,#3D7BFF,#1D3FD8 60%,#16207A); box-shadow: 0 16px 34px -18px rgba(29,63,216,.9), inset 0 0 0 1px rgba(255,255,255,.2); }
+
+/* ══════════ TRICK REWARD ══════════ */
+.rw-page { background: linear-gradient(180deg, #0E3FA8 0, #0A2A7A 340px, var(--c-bg) 720px); }
+[data-theme=light] .rw-page { background: linear-gradient(180deg, #2E7BFF 0, #6FB3FF 340px, var(--c-bg) 720px); }
+.rw-sky { background: radial-gradient(90% 70% at 50% 0%, #4FA3FF 0%, #1D5BFF 45%, #0A2A7A 100%); }
+.rw-hero { border-radius: 0 0 34px 34px; box-shadow: inset 0 -1px 0 rgba(255,255,255,.2); }
+.rw-cloud { position: absolute; height: 46%; border-radius: 60px; background: radial-gradient(60% 70% at 30% 60%, #fff 0 40%, transparent 70%), radial-gradient(50% 60% at 70% 55%, #EAF6FF 0 38%, transparent 70%); opacity: .55; filter: blur(2px); animation: rwCloud 14s ease-in-out infinite alternate; }
+@keyframes rwCloud { to { transform: translateX(18px) } }
+.rw-spark { position: absolute; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: rwSpark 2.8s ease-in-out infinite; opacity: .9; }
+@keyframes rwSpark { 0%,100% { transform: scale(.5) rotate(0); opacity: .3 } 50% { transform: scale(1.1) rotate(45deg); opacity: 1 } }
+.rw-float { animation: rwFloat 4.4s ease-in-out infinite; filter: drop-shadow(0 10px 14px rgba(5,20,60,.45)); }
+@keyframes rwFloat { 0%,100% { transform: translateY(0) rotate(-6deg) } 50% { transform: translateY(-9px) rotate(6deg) } }
+.rw-logo { font-style: italic; font-weight: 900; letter-spacing: -0.02em; animation: rwLogo .8s cubic-bezier(.3,1.5,.5,1) backwards .1s; }
+@keyframes rwLogo { from { opacity: 0; transform: scale(.7) translateY(14px) } }
+.rw-t1 { font-size: 1em; color: #fff; -webkit-text-stroke: .07em #0A2A7A; paint-order: stroke fill; text-shadow: 0 .09em 0 #0A2A7A, 0 0 .5em rgba(127,211,255,.55); }
+.rw-t2 { font-size: 1.42em; margin-top: -.06em; background: linear-gradient(180deg,#E8FAFF 0%,#7FD3FF 45%,#2A9BFF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: .05em #0A2A7A; paint-order: stroke fill; filter: drop-shadow(0 .07em 0 #0A2A7A) drop-shadow(0 0 .3em rgba(127,211,255,.5)); }
+.rw-crown { animation: rwCrown 3.2s ease-in-out infinite; transform-origin: 50% 90%; z-index: 1 }
+@keyframes rwCrown { 0%,100% { transform: rotate(14deg) } 50% { transform: rotate(4deg) translateY(-3px) } }
+.rw-tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 14px; background: rgba(10,31,68,.55); box-shadow: inset 0 0 0 1px rgba(127,211,255,.45); font-size: 12.5px; font-weight: 900; font-style: italic; color: #fff; letter-spacing: .06em; }
+.rw-tag em { color: #7FD3FF } .rw-tag i { width: 5px; height: 5px; border-radius: 2px; background: #fff; display: inline-block }
+.rw-bar { background: linear-gradient(90deg, #0A2A7A, #1D3FD8); box-shadow: 0 16px 34px -18px rgba(5,20,60,.9), inset 0 0 0 1px rgba(127,211,255,.35); }
+.rw-step { background: linear-gradient(180deg, #EAF6FF, #B9DEFF); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.8), 0 10px 22px -14px rgba(5,20,60,.7); }
+.rw-arrow { display: flex; color: #7FD3FF; animation: rwArrow 1.6s ease-in-out infinite; }
+@keyframes rwArrow { 50% { transform: translateX(3px); opacity: .6 } }
+.rw-banner { background: linear-gradient(100deg, #1D3FD8, #3D7BFF 60%, #5BAFF9); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), 0 14px 30px -18px rgba(29,63,216,.9); }
+.rw-card { background: linear-gradient(180deg, #1D4BD8, #0F2A7A); box-shadow: inset 0 0 0 1.5px rgba(127,211,255,.35), 0 16px 30px -18px rgba(5,20,60,.9); }
+[data-theme=light] .rw-card { background: linear-gradient(180deg, #3D7BFF, #1D4BD8); }
+.rw-art { background: radial-gradient(80% 80% at 50% 40%, #EAF6FF, #8EC5FF); }
+.rw-rays { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.55) 0 8deg, transparent 8deg 22deg); mask-image: radial-gradient(circle, #000 20%, transparent 72%); animation: rwSpin 26s linear infinite; }
+@keyframes rwSpin { to { transform: rotate(360deg) } }
+.rw-burst { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; transform: rotate(10deg); background: #FF3B5C; color: #fff; font-size: 10px; font-weight: 900; line-height: 1.05; text-align: center; box-shadow: 0 6px 12px -4px rgba(120,0,30,.6), inset 0 0 0 2px rgba(255,255,255,.6); animation: rwBurst 2.2s ease-in-out infinite; }
+@keyframes rwBurst { 50% { transform: rotate(-4deg) scale(1.06) } }
+.rw-bubble { background: #fff; box-shadow: 0 12px 24px -12px rgba(5,20,60,.6); }
+.rw-bubble::after { content: ''; position: absolute; left: -7px; bottom: 12px; width: 14px; height: 14px; background: #fff; border-radius: 3px; transform: rotate(45deg); }
+.rw-pop { animation: mIn .6s cubic-bezier(.3,1.6,.5,1) backwards; }
+.rw-rays-ring { position: absolute; inset: -30px; border-radius: 40px; background: repeating-conic-gradient(rgba(91,175,249,.35) 0 10deg, transparent 10deg 24deg); mask-image: radial-gradient(circle, #000 25%, transparent 70%); animation: rwSpin 14s linear infinite; }
+/* 획득 팝업 */
+.rwp-dim { background: rgba(2,8,20,.55); backdrop-filter: blur(6px); animation: rwpDim .3s ease both; }
+.rwp-dim.out { animation: rwpDimOut .32s ease both; }
+@keyframes rwpDim { from { opacity: 0 } } @keyframes rwpDimOut { to { opacity: 0 } }
+.rwp-card { background: linear-gradient(180deg, #1D3FD8, #0A2A7A); box-shadow: 0 30px 70px -20px rgba(0,0,0,.8), inset 0 0 0 2px rgba(127,211,255,.5); animation: rwpIn .62s cubic-bezier(.3,1.5,.5,1) both; }
+.rwp-card.out { animation: rwpOut .3s cubic-bezier(.4,0,.6,1) both; }
+@keyframes rwpIn { from { opacity: 0; transform: scale(.6) translateY(30px) } } @keyframes rwpOut { to { opacity: 0; transform: scale(.85) translateY(16px) } }
+.rwp-sky { background: radial-gradient(90% 80% at 50% 50%, #FFFFFF 0%, #CFE8FF 40%, #7FBFFF 100%); }
+.rwp-title { display: block; font-size: 34px; font-weight: 900; font-style: italic; color: #FFE58A; -webkit-text-stroke: 3px #0A2A7A; paint-order: stroke fill; text-shadow: 0 3px 0 #0A2A7A; animation: rwLogo .7s cubic-bezier(.3,1.6,.5,1) backwards .15s; }
+.rwp-rays { position: absolute; inset: -18px; border-radius: 50%; background: repeating-conic-gradient(rgba(255,230,140,.85) 0 7deg, transparent 7deg 20deg); mask-image: radial-gradient(circle, #000 18%, transparent 68%); animation: rwSpin 9s linear infinite; }
+.rwp-coin { position: relative; animation: rwpCoin 1.4s cubic-bezier(.3,1.4,.5,1) both .2s; filter: drop-shadow(0 14px 18px rgba(10,31,68,.5)); }
+@keyframes rwpCoin { 0% { transform: scale(.2) rotateY(0) } 60% { transform: scale(1.08) rotateY(540deg) } 100% { transform: scale(1) rotateY(720deg) } }
+@media (prefers-reduced-motion: reduce) { .rw-rays, .rwp-rays, .rw-rays-ring, .rw-float, .rw-cloud, .rw-spark, .w-drift { animation: none !important } }
+
+/* ═══ 살아 움직이는 배경 (오늘의 앱 · 인기 순위 타일) ═══ */
+.live-grad { background: linear-gradient(150deg, var(--b), color-mix(in oklab, var(--b) 55%, black)); isolation: isolate; }
+.live-grad > :not(.lg-blob) { position: relative; z-index: 1; }
+.live-grad > b { position: absolute; }
+.lg-blob { position: absolute; z-index: 0; right: -34px; top: -44px; width: 124px; height: 124px; border-radius: 44px; background: var(--a); opacity: .8; filter: blur(14px); animation: lgDrift 14s ease-in-out infinite alternate; animation-delay: var(--lg, 0s); }
+.lg-b2 { right: auto; top: auto; left: -40px; bottom: -56px; width: 110px; height: 110px; opacity: .35; animation-duration: 19s; animation-direction: alternate-reverse; }
+@keyframes lgDrift { 0% { transform: translate(0,0) rotate(0) scale(1); } 50% { transform: translate(-46px,22px) rotate(40deg) scale(1.15); } 100% { transform: translate(-90px,40px) rotate(80deg) scale(.92); } }
+
+.hbg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: var(--b); }
+.hbg i { position: absolute; display: block; }
+/* 오로라: 큰 빛 덩어리 세 개가 천천히 흘러요 */
+.hbg-aurora { background: linear-gradient(170deg, color-mix(in oklab, var(--a) 60%, var(--b)) -10%, var(--b) 72%); }
+.ha { border-radius: 42%; filter: blur(34px); mix-blend-mode: screen; }
+.ha1 { width: 380px; height: 380px; right: -120px; top: -140px; background: var(--a); opacity: .9; animation: haA 18s ease-in-out infinite alternate; }
+.ha2 { width: 300px; height: 220px; left: -110px; top: 170px; background: color-mix(in oklab, var(--a) 50%, #7CF5E4); opacity: .45; animation: haB 22s ease-in-out infinite alternate; }
+.ha3 { width: 260px; height: 200px; right: -60px; bottom: -40px; background: color-mix(in oklab, var(--a) 40%, #C9A6FF); opacity: .5; animation: haC 26s ease-in-out infinite alternate; }
+@keyframes haA { to { transform: translate(-80px,90px) rotate(60deg) scale(1.15); } }
+@keyframes haB { to { transform: translate(150px,-40px) rotate(-30deg) scale(1.25); } }
+@keyframes haC { to { transform: translate(-140px,-120px) rotate(90deg) scale(.9); } }
+/* 물결 면: 색이 겹친 면이 천천히 회전 */
+.hm { inset: -50%; background: conic-gradient(from 0deg at 50% 50%, var(--b), var(--a), color-mix(in oklab, var(--a) 40%, #fff), var(--b), color-mix(in oklab, var(--a) 70%, var(--b)), var(--b)); filter: blur(40px) saturate(1.2); animation: hmSpin 40s linear infinite; opacity: .95; }
+@keyframes hmSpin { to { transform: rotate(360deg); } }
+/* 파도: 옛 STORE의 둥근 띠들이 좌우로 천천히 흔들려요 */
+.hbg-waves { background: var(--b); }
+.hbg-sun { width: 360px; height: 360px; right: -110px; top: -130px; border-radius: 50%; background: var(--a); animation: hsun 16s ease-in-out infinite alternate; }
+.hw { border-radius: 999px; animation: hwave 11s ease-in-out infinite alternate; }
+.hw1 { left: -60px; top: 208px; height: 96px; width: 300px; background: rgba(2,16,36,.45); }
+.hw2 { right: -40px; top: 252px; height: 70px; width: 230px; background: color-mix(in oklab, var(--a) 35%, #fff); opacity: .85; animation-duration: 14s; animation-direction: alternate-reverse; }
+.hw3 { left: -30px; top: 302px; height: 64px; width: 210px; background: color-mix(in oklab, var(--a) 55%, var(--b)); animation-duration: 9s; }
+@keyframes hwave { from { transform: translateX(-18px); } to { transform: translateX(34px); } }
+@keyframes hsun { to { transform: translate(-24px,18px) scale(1.06); } }
+/* 별빛: 깊은 하늘에 반짝이는 점 두 겹 */
+.hbg-stars { background: radial-gradient(120% 80% at 80% 0%, color-mix(in oklab, var(--a) 55%, transparent), transparent 60%), linear-gradient(180deg, color-mix(in oklab, var(--b) 70%, #000), var(--b)); }
+.hbg-stars .hbg-sun { opacity: .5; filter: blur(30px); }
+.hs { inset: -20px; background-image: radial-gradient(1.6px 1.6px at 20px 30px, #fff, transparent), radial-gradient(1.2px 1.2px at 90px 120px, #fff, transparent), radial-gradient(1.4px 1.4px at 160px 60px, #fff, transparent), radial-gradient(1px 1px at 60px 180px, #fff, transparent), radial-gradient(1.8px 1.8px at 140px 200px, #fff, transparent); background-size: 200px 220px; animation: hsTw 4s ease-in-out infinite alternate, hsMove 60s linear infinite; }
+.hs2 { background-size: 260px 300px; background-position: 70px 40px; opacity: .6; animation-duration: 6s, 90s; }
+@keyframes hsTw { from { opacity: .35; } to { opacity: 1; } }
+@keyframes hsMove { to { transform: translateY(-110px); } }
+.hbg-photo { animation: kenb 24s ease-in-out infinite alternate; }
+@keyframes kenb { from { transform: scale(1.02); } to { transform: scale(1.14) translate(-2%,-2%); } }
+/* 관리 화면 미리보기 칩 */
+.bgp-aurora, .bgp-mesh, .bgp-waves, .bgp-stars, .bgp-photo { --a: #5BAFF9; --b: #0A1F44; background-size: 200% 200%; animation: bgpMove 6s ease-in-out infinite alternate; }
+.bgp-aurora { background-image: radial-gradient(60% 80% at 80% 10%, #5BAFF9, transparent 70%), radial-gradient(50% 60% at 10% 90%, #7CF5E4aa, transparent 70%), linear-gradient(170deg, #1d4f8f, #0A1F44); }
+.bgp-mesh { background-image: conic-gradient(from 30deg, #0A1F44, #5BAFF9, #C9E6FF, #0A1F44, #2B6CC0, #0A1F44); }
+.bgp-waves { background-image: radial-gradient(50% 70% at 90% 0%, #5BAFF9 60%, transparent 61%), linear-gradient(transparent 52%, #C9E6FFcc 52% 64%, transparent 64%), linear-gradient(#0A1F44, #0A1F44); }
+.bgp-stars { background-image: radial-gradient(1.4px 1.4px at 20% 30%, #fff, transparent), radial-gradient(1.2px 1.2px at 70% 60%, #fff, transparent), radial-gradient(1.4px 1.4px at 40% 80%, #fff, transparent), radial-gradient(1px 1px at 85% 20%, #fff, transparent), linear-gradient(180deg, #030a18, #0A1F44); background-size: 100% 100%; }
+.bgp-photo { background-image: linear-gradient(135deg, var(--c-fill), color-mix(in oklab, var(--c-fill) 50%, transparent)); }
+@keyframes bgpMove { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+
+/* ═══ SPACE 우주 배경: 깊은 하늘 · 성운 · 천천히 흐르는 별 ═══ */
+.space-sky { background: radial-gradient(90% 46% at 88% -8%, color-mix(in oklab, var(--c-acc) 24%, transparent), transparent 62%), radial-gradient(70% 40% at -5% 18%, color-mix(in oklab, #8B5CF6 16%, transparent), transparent 70%), radial-gradient(60% 30% at 50% 110%, color-mix(in oklab, var(--c-cy) 10%, transparent), transparent 70%), var(--c-bg); }
+[data-w=space] .world-cosmos { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.world-cosmos i { position: absolute; inset: -40px; background-image: radial-gradient(1.4px 1.4px at 30px 40px, rgba(255,255,255,.85), transparent), radial-gradient(1px 1px at 120px 160px, rgba(255,255,255,.7), transparent), radial-gradient(1.6px 1.6px at 220px 90px, rgba(200,225,255,.9), transparent), radial-gradient(1px 1px at 300px 260px, rgba(255,255,255,.6), transparent), radial-gradient(1.2px 1.2px at 80px 300px, rgba(255,230,250,.8), transparent); background-size: 340px 360px; animation: hsTw 5s ease-in-out infinite alternate, cosmoMove 120s linear infinite; }
+.world-cosmos i:nth-child(2) { background-size: 460px 520px; background-position: 140px 90px; opacity: .55; animation-duration: 7s, 200s; }
+.world-cosmos b { position: absolute; width: 520px; height: 520px; right: -220px; top: -200px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--c-acc) 30%, transparent), transparent 65%); filter: blur(10px); animation: nebula 30s ease-in-out infinite alternate; }
+.world-cosmos b:nth-of-type(2) { right: auto; left: -260px; top: 40%; width: 480px; height: 480px; background: radial-gradient(circle, color-mix(in oklab, #8B5CF6 22%, transparent), transparent 65%); animation-duration: 38s; animation-direction: alternate-reverse; }
+@keyframes cosmoMove { to { transform: translateY(-360px); } }
+@keyframes nebula { to { transform: translate(-60px,80px) scale(1.15); } }
+[data-theme=light] .world-cosmos i { opacity: .0; }
+[data-theme=light] .world-cosmos b { opacity: .6; }
+[data-w=space] .tab-scroll.space-sky { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) { .lg-blob, .hbg *, .world-cosmos *, [class^=bgp-] { animation: none !important; } }
+
+/* ═══ 밀어서 확인 (GlassSlideToConfirm) · 트릭 곡률 ═══ */
+.g-slide [data-glass-host], .g-slide [data-glass-slide=bed], .g-slide [data-glass-slide=done] { border-radius: 18px !important; }
+.g-slide [data-glass-slide=fill] { border-radius: 15px !important; }
+.g-slide [data-glass-slide=label] { font-weight: 800; color: var(--c-tx2); }
+.g-slide [data-glass-slide=bed] { background: var(--c-fill) !important; box-shadow: inset 0 0 0 1px var(--c-line); }
+
+/* ═══ 충전 묶음 · 입금 계좌 카드 · 영수증 ═══ */
+.tc-pack { transition: background-color .3s, box-shadow .3s, transform .45s var(--swift); }
+.tc-pack.on { background: color-mix(in oklab, var(--c-acc) 14%, var(--c-card)); transform: translateY(-2px); box-shadow: 0 14px 30px -18px color-mix(in oklab, var(--c-acc) 70%, transparent); }
+.tc-pack-glow { position: absolute; right: -30px; top: -40px; width: 110px; height: 110px; border-radius: 36px; background: radial-gradient(circle, color-mix(in oklab, var(--c-acc) 45%, transparent), transparent 70%); animation: lgDrift 9s ease-in-out infinite alternate; }
+.bank-card { background: linear-gradient(135deg, #2F8CF0 0%, #134C9C 55%, #0A2552 100%); box-shadow: 0 16px 34px -20px rgba(31,139,255,.8), inset 0 1px 0 rgba(255,255,255,.18); }
+.bank-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 46%, transparent 60%); background-size: 260% 100%; animation: bankShine 7s ease-in-out infinite; }
+@keyframes bankShine { 0%, 60% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
+.rcpt-top { background: radial-gradient(80% 90% at 50% 0%, color-mix(in oklab, var(--color-ok) 14%, transparent), transparent 70%); }
+.rcpt-cut { height: 14px; margin: 0 12px; background: radial-gradient(circle at 7px 7px, var(--c-bg) 6px, transparent 6.5px) 0 0 / 18px 14px repeat-x; opacity: .9; border-top: 1px dashed var(--c-line); }
+.trk-wait { background: linear-gradient(90deg, var(--c-acc) 0 30%, var(--c-fill) 30%); background-size: 200% 100%; animation: trkWait 1.6s ease-in-out infinite; }
+@keyframes trkWait { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+
+.buy-hero { background: linear-gradient(140deg, var(--a) -30%, var(--b) 70%); isolation: isolate; }
+.buy-hero .lg-blob { opacity: .55; }
+.buy-hero.is-done { box-shadow: inset 0 0 0 2px rgba(47,191,113,.55); }
+
+/* ═══ 정렬 (GlassSelect) · 트릭 곡률로 ═══ */
+.g-sel [data-glass-host] { height: 38px !important; border-radius: 12px !important; padding-left: 13px !important; padding-right: 10px !important; gap: 8px; font-size: 13.5px !important; font-weight: 700 !important; color: var(--c-tx) !important; border-color: var(--c-line) !important; background: color-mix(in oklab, var(--c-card) 70%, transparent) !important; }
+.g-sel [data-glass-host] svg { color: var(--c-acctx); opacity: 1 !important; }
+[data-glass-popup] { border-radius: 20px !important; }
+[data-glass-popup] [role=option] { border-radius: 13px !important; font-weight: 600; }
+[data-glass-popup] [role=option][data-selected] { color: var(--c-acctx); }
+
+.share-prev { background: linear-gradient(135deg, color-mix(in oklab, var(--c-acc) 14%, var(--c-card)), var(--c-card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c-acc) 22%, transparent); }
+
+.fb-box { --tw-ring-color: color-mix(in oklab, var(--fc, var(--c-line)) 45%, transparent); }
+.fb-box:focus-within { box-shadow: 0 0 0 2px color-mix(in oklab, var(--fc, var(--c-acc)) 70%, transparent), 0 14px 30px -20px var(--fc, var(--c-acc)); }
+.fb-plus { box-shadow: 0 8px 20px -10px #2F8CF0; }
+.idea-hero { background: linear-gradient(135deg, color-mix(in oklab, #FFC46B 14%, var(--c-card)), var(--c-card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, #FFC46B 20%, transparent); isolation: isolate; }
+.idea-hero .lg-blob { opacity: .16; right: -50px; top: -60px; }
+.idea-hero > div { z-index: 1; }

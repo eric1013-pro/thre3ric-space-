@@ -30,15 +30,15 @@ function Chips({ value, onChange, options }: { value: string; onChange: (v: stri
   }, [value])
   return (
     <div ref={row} className="no-bar -mt-1 overflow-x-auto overscroll-x-contain px-5 pb-2 pt-1">
-      <div role="tablist" aria-label="분류" data-glass-host="" className="cat-track relative isolate flex w-max gap-1 rounded-[17px] p-[5px]">
+      <div role="tablist" aria-label="분류" data-glass-host="" className="cat-track relative isolate flex w-max gap-2 py-[3px]">
         <GlassLens value={value} />
         {options.map((o, i) => {
           const on = o.value === value
           return (
             <button key={o.value} type="button" role="tab" aria-selected={on} onClick={() => { if (!on) { onChange(o.value); vib(5) } }}
-              className={cx('rise relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[12px] pl-1.5 pr-3.5 text-[14px] font-bold outline-none transition-colors duration-300', on ? 'text-white [[data-glass-traveling]_&]:text-tx' : 'text-tx2')} style={{ '--d': i * 30 + 'ms' } as CSSProperties}>
-              {on && <span data-glass-highlight="" className="absolute inset-0 rounded-[12px] bg-acc transition-opacity duration-150 [[data-glass-moving]_&]:opacity-0" />}
-              <span className="relative z-20 grid size-[28px] place-items-center rounded-[9px] transition-colors duration-300" style={{ background: on ? 'rgba(255,255,255,.2)' : 'var(--c-fill)', color: on ? '#fff' : o.c }}><Ic n={o.icon} s={16} w={2.1} /></span>
+              className={cx('cat-chip rise relative flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-btn pl-1.5 pr-4 text-[14.5px] font-bold outline-none transition-colors duration-300', on ? 'on text-[#06224A] [[data-glass-traveling]_&]:text-tx' : 'text-tx')} style={{ '--d': i * 30 + 'ms' } as CSSProperties}>
+              {on && <span data-glass-highlight="" className="absolute inset-0 rounded-btn bg-[#CFE7FF] transition-opacity duration-150 [[data-glass-moving]_&]:opacity-0" />}
+              <span className="relative z-20 grid size-[30px] place-items-center rounded-[10px] transition-colors duration-300" style={{ background: on ? 'rgba(5,38,89,.92)' : 'color-mix(in oklab, ' + o.c + ' 16%, transparent)', color: o.c }}><Ic n={o.icon} s={16} w={2.1} /></span>
               <span className="relative z-20">{o.label}</span>
             </button>
           )

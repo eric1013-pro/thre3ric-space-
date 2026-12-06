@@ -10,6 +10,8 @@ export interface Backend {
   login(id: string, pw: string): Promise<Member>
   logout(): Promise<void>
   sub(col: string, cb: (rows: any[]) => void): Unsub
+  /** 한 칸이 값과 같은 문서만 (규칙상 본인 것만 읽을 수 있는 컬렉션: orders · notifs) */
+  subWhere(col: string, field: string, value: any, cb: (rows: any[]) => void): Unsub
   subDoc(col: string, id: string, cb: (row: any | null) => void): Unsub
   get(col: string, id: string): Promise<any | null>
   add(col: string, obj: any): Promise<string>
@@ -58,6 +60,7 @@ export async function createFirebase(): Promise<Backend> {
     },
     async logout() { await A.signOut(auth); B.uid = null },
     sub: (c, cb) => F.onSnapshot(col(c), s => cb(s.docs.map(d => ({ ...(d.data() as any), id: d.id }))), () => cb([])),
+    subWhere: (c, f, v, cb) => F.onSnapshot(F.query(col(c), F.where(f, '==', v)), s => cb(s.docs.map(d => ({ ...(d.data() as any), id: d.id }))), () => cb([])),
     subDoc: (c, id, cb) => F.onSnapshot(ref(c, id), s => cb(s.exists() ? { ...(s.data() as any), id: s.id } : null), () => cb(null)),
     get: async (c, id) => { const s = await F.getDoc(ref(c, id)); return s.exists() ? { ...(s.data() as any), id: s.id } : null },
     add: async (c, o) => (await F.addDoc(col(c), o)).id,
@@ -85,6 +88,7 @@ export function createDemo(seed: () => Record<string, any[]>, me: Member): Backe
     async login() { sessionStorage.removeItem('e3-demo-out'); B.uid = me.id; return data.members.find(x => x.id === me.id) },
     async logout() { sessionStorage.setItem('e3-demo-out', '1'); B.uid = null },
     sub(c, cb) { (subs[c] = subs[c] || new Set()).add(cb); later(() => cb((data[c] || []).map(x => ({ ...x })))); return () => subs[c].delete(cb) },
+    subWhere(c, f, v, cb) { return B.sub(c, r => cb(r.filter(x => x[f] === v))) },
     subDoc(c, i, cb) { const s = { c, id: i, cb }; docSubs.add(s); later(() => cb((data[c] || []).find(x => x.id === i) || null)); return () => docSubs.delete(s) },
     async get(c, i) { const x = (data[c] || []).find(x => x.id === i); return x ? { ...x } : null },
     async add(c, o) { const nid = id(); (data[c] = data[c] || []).push({ ...o, id: nid }); later(() => emit(c)); return nid },

@@ -21,7 +21,7 @@ export default function Roadmap() {
   const [gone, setGone] = useState<Record<string, 1>>({})
   const m = useMorph()
   useEffect(() => { const f = () => { setEd({ st: 'plan', p: 0, pub: true }); setTimeout(() => m.open(), 30) }; window.addEventListener('e3-road-add', f); return () => window.removeEventListener('e3-road-add', f) }, [])
-  if (!S) return <><Head title="로드맵" sub="E3 SPACE" /><NoStudio what="로드맵 만들기" /></>
+  if (!S) return <><Head title="로드맵" /><NoStudio what="로드맵 만들기" /></>
   const L = roadOf(S)
   const open = L.filter(x => x.st !== 'done'), done = L.filter(x => x.st === 'done').sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0))
   const edit = (x: Partial<Road>, el?: HTMLElement | null) => { setEd(x); m.open(el) }

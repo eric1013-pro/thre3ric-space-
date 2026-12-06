@@ -80,8 +80,8 @@ export default function Search() {
           <section className="mt-8">
             <SectionHead t="둘러보기" />
             <div className="grid grid-cols-2 gap-3 px-5">{BROWSE.map(([k, l, ic, a, b], i) => (
-              <button key={k} type="button" onClick={() => browse(k, l)} className="rise press rim relative h-[96px] overflow-hidden rounded-card p-3.5 text-left" style={{ background: `linear-gradient(150deg, ${b}, color-mix(in oklab, ${b} 55%, black))`, '--d': i * 30 + 'ms' } as CSSProperties}>
-                <span aria-hidden className="absolute -right-8 -top-10 size-28 rounded-full opacity-80 blur-md" style={{ background: a }} />
+              <button key={k} type="button" onClick={() => browse(k, l)} className="rise press rim live-grad relative h-[96px] overflow-hidden rounded-card p-3.5 text-left" style={{ '--a': a, '--b': b, '--d': i * 30 + 'ms', '--lg': -i * 2.3 + 's' } as CSSProperties}>
+                <span aria-hidden className="lg-blob" /><span aria-hidden className="lg-blob lg-b2" />
                 <Ic n={ic} s={24} className="relative text-white/90" />
                 <b className="absolute bottom-3 left-3.5 text-[16px] font-extrabold text-white">{l}</b>
               </button>))}</div>

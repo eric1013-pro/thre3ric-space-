@@ -1,5 +1,6 @@
 // 알림 센터: 새 컬렉션 없이, 이미 있는 데이터(작품 · 스튜디오 · 글)에서 '나에게 온 일'을 모아 보여 줘요.
 //  답글 · 내 작품의 피드백/리뷰 · 팀 채팅 · 팔로우한 스튜디오 소식 · 테스트 빌드 · 테스터 모집 · 새 팔로워 · 구매 · 오리지널 심사 결과 (+ 운영진: 심사 신청)
+//  + THRE3RIC 알림(notifs, kind 't3'): 교환 상품 도착 · 충전 승인 · 반려 · 지급 (+ 운영진: 대기 중인 교환·충전 요청)
 //  읽음은 이 기기에 '마지막으로 본 때'로 기억해요.
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { getState, useStore } from '@/lib/store'
@@ -18,6 +19,7 @@ const getSeen = () => { try { return +(localStorage.getItem(seenKey()) || 0) } c
 
 export function useNotifs(): N[] {
   const works = useStore(s => s.works), studios = useStore(s => s.studios), cms = useStore(s => s.cms), uid = useStore(s => s.uid), members = useStore(s => s.members), me = useStore(s => s.me), isAdmin = useStore(s => s.isAdmin)
+  const t3 = useStore(s => s.notifs), orders = useStore(s => s.orders)
   return useMemo(() => {
     if (!uid) return []
     const since = Date.now() - 21 * DAY
@@ -51,9 +53,12 @@ export function useNotifs(): N[] {
       if ((x.ts || {})[uid] && x.tb && x.tb.at > since) L.push({ id: 'tb' + x.id + x.tb.v, at: x.tb.at, ic: 'flask', c: '#C4A6FF', kind: 'crew', t: '테스트 v' + x.tb.v + '이(가) 올라왔어요', s: S.name + ' · ' + x.t + (x.tb.note ? ' · ' + x.tb.note : ''), art: S, go: n => n.openDev(S, { sec: 'road' }) })
       else if (recruiting(x) && (S.followers || {})[uid] && !(x.ts || {})[uid] && (x.up || x.at || 0) > since) L.push({ id: 'rc' + x.id, at: x.up || x.at || 0, ic: 'flask', c: '#F0A6FF', kind: 'crew', t: S.name + ' 테스터 모집', s: x.t, art: S, go: n => n.openDev(S, { sec: 'road' }) })
     }
+    // THRE3RIC: 리워드 교환 · 코인 충전 결과
+    for (const x of t3) if (x.createdAt > since) { const rw = /교환|상품|리워드|포인트/.test(x.title); L.push({ id: 't3' + x.id, at: x.createdAt, ic: rw ? 'gift' : 'wallet', c: rw ? '#5BAFF9' : '#F5C04A', kind: 'mine', t: x.title, s: x.body, go: n => n.push(rw ? { k: 'reward', tab: 'box' } : { k: 'wallet' } as any) }) }
+    if (isAdmin) for (const o of orders) if (o.status === 'pending' && o.uid !== uid) L.push({ id: 'ord' + o.id, at: o.createdAt, ic: o.kind === 't3rw' ? 'gift' : 'wallet', c: '#5BAFF9', kind: 'crew', t: (o.kind === 't3rw' ? '교환 요청 · ' + (o.item ? o.item.name : '') : '코인 충전 요청 · ' + (o.tc || 0) + ' COIN'), s: (o.nick || '') + (o.depositor ? ' · 입금자 ' + o.depositor : ''), go: n => n.push({ k: 't3admin', tab: 'orders' } as any) })
     if (isAdmin) for (const w of works) if (w.orig && w.ogSt === 'wait') L.push({ id: 'ogq' + w.id, at: w.ogAt || w.updatedAt || 0, ic: 'ribbon', c: '#F5C04A', kind: 'crew', t: '오리지널 심사 신청 · ' + w.title, s: '운영진 확인이 필요해요', art: w, go: n => n.push({ k: 'review' }) })
     return L.sort((a, b) => b.at - a.at).slice(0, 60)
-  }, [works, studios, cms, uid, members, me, isAdmin])
+  }, [works, studios, cms, uid, members, me, isAdmin, t3, orders])
 }
 
 /** 머리의 종: 안 읽은 알림 수 · 누르면 그 자리에서 알림 센터가 열려요 */

@@ -49,25 +49,53 @@ export const returning = (w: Work) => Object.values(w.pc || {}).filter(c => +c >
 export const dayLabel = (offset: number) => { const t = new Date(Date.now() - offset * 86400000); return (t.getMonth() + 1) + '/' + t.getDate() }
 export const pick = <T,>(L: T[], n: number, seed = day()) => { const A = [...L]; let s = seed + 7; for (let i = A.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [A[i], A[j]] = [A[j], A[i]] } return A.slice(0, n) }
 const hash = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296 }
-/** 가격은 THRE3RIC 트릭 코인(TC). 예전 작품(D-ot 가격만 있는 것)은 10 D-ot = 1 TC로 읽어요 */
+/** 가격은 THRE3RIC COIN(TC). 예전 작품(D-ot 가격만 있는 것)은 10 D-ot = 1 TC로 읽어요 */
 export const TC_RATE = 10
 export const price = (w?: Work) => !w ? 0 : w.pt != null ? Math.max(0, +w.pt || 0) : Math.ceil(Math.max(0, +(w.price || 0)) / TC_RATE)
 /** 승인된 오리지널만 띠 · 제작 이야기 · 오리지널 줄에 나와요 */
 export const isOrig = (w?: Partial<Work> | null) => !!w && !!w.orig && w.ogSt === 'ok'
 export const ogWait = (w?: Partial<Work> | null) => !!w && !!w.orig && w.ogSt === 'wait'
 export const tcOf = (m?: Member | null) => Math.max(0, Math.floor(+((m && m.tc) || 0)))
-export const TC_PACKS = [{ tc: 10, dot: 100 }, { tc: 50, dot: 500 }, { tc: 110, dot: 1000, bonus: 10 }, { tc: 240, dot: 2000, bonus: 40 }]
+export const dotOf = (m?: Member | null) => Math.max(0, Math.floor(+((m && m.coins) || 0)))
 export type TcLog = { at: number; n: number; t: string; w?: string }
-/* ══════════ THRE3RIC 공통 경제 ══════════
-   한 회원 문서(members/{uid}) 안에 같이 들어가요 → DKO 규칙 그대로, 새 컬렉션 없이 THRE3RIC의 모든 작품이 같은 지갑을 써요.
-   tc     : THRE3RIC 트릭 코인 (충전 · 구매 · 게임 안 결제)        tcLog : 최근 30건
-   rw     : THRE3RIC 리워드 { pts 지금 쓸 수 있는 · all 지금까지 모은 } — 적립만 돼요(쓰는 곳은 곧)
-   rwLog  : 최근 30건          rwDay : { d 오늘(한국 날짜) · n 오늘 받은 합 · by 작품별 오늘 받은 양 }
-   한도: 작품 하나에서 하루 30, 모든 작품 합쳐 하루 100. 자기 스튜디오 작품에서는 적립되지 않아요. */
-export const RW_WORK_DAY = 30, RW_DAY = 100
-export const RW_TIERS: { k: string; l: string; at: number; c: string }[] = [{ k: 'b', l: '브론즈', at: 0, c: '#D9A27A' }, { k: 's', l: '실버', at: 300, c: '#C9D6E6' }, { k: 'g', l: '골드', at: 1000, c: '#F5C04A' }, { k: 'p', l: '플래티넘', at: 3000, c: '#8FE3D6' }, { k: 'd', l: '다이아', at: 8000, c: '#9ED3FF' }]
+/* ══════════ THRE3RIC WALLET ══════════
+   재화 셋을 한 지갑에서 봐요 (모두 회원 문서 members/{uid} 안, DKO 규칙 그대로):
+   ① THRE3RIC COIN (tc) — 가장 위 재화. 입금 충전 요청 → 운영진 승인, 또는 운영진 지급. D-ot으로 바꿀 수 있어요(반대는 안 돼요).
+   ② DKO D-ot (coins) — DKO 재화. THRE3RIC COIN에서 바꿔 받아요.
+   ③ TRICK 포인트 (rw.pts) — 작품을 하며 쌓여요. TRICK REWARD 상점에서 상품으로 바꿔요.
+   설정(상품 · 가격 · 충전 묶음 · 배경)은 config/t3 한 문서 — DKO 규칙상 운영진만 고쳐요.
+   주문(상품 교환 · 충전 요청)은 orders — 본인과 운영진만 읽어요(기프티콘 번호가 다른 크루에게 안 보여요). */
+export type RwItem = { id: string; name: string; cat: string; pts: number; img?: string | null; stock?: number | null; tag?: 'limit' | 'new' | 'hot' | null; desc?: string; how?: string; on?: boolean; ord?: number }
+export type RwCat = { id: string; l: string; ic: string }
+export type TcPack = { tc: number; won: number; bonus?: number }
+export type T3Cfg = {
+  rw: { open: boolean; banner: { t: string; s: string }; cats: RwCat[]; items: RwItem[]; rate: { first: number; work: number; day: number } }
+  tc: { packs: TcPack[]; bank: string; dotRate: number }
+  look: { today: 'aurora' | 'mesh' | 'waves' | 'stars' | 'photo'; todayImg?: string | null }
+}
+export const T3_DEFAULT: T3Cfg = {
+  rw: { open: true, banner: { t: 'TRICK REWARD 상점 오픈!', s: '게임을 플레이하고, 다양한 리워드를 교환하세요!' },
+    cats: [{ id: 'food', l: '푸드 & 음료', ic: 'cup' }, { id: 'card', l: '기프트카드', ic: 'ticket' }, { id: 'game', l: '게임 쿠폰', ic: 'game' }, { id: 'voucher', l: '상품권', ic: 'gift' }],
+    items: [], rate: { first: 10, work: 300, day: 1000 } },
+  tc: { packs: [{ tc: 100, won: 1000 }, { tc: 550, won: 5000, bonus: 50 }, { tc: 1150, won: 10000, bonus: 150 }, { tc: 3600, won: 30000, bonus: 600 }], bank: '', dotRate: 10 },
+  look: { today: 'aurora', todayImg: null },
+}
+/** 저장된 설정 위에 기본값을 깔아요 (칸이 빠져 있어도 안전하게) */
+export function cfgOf(x?: Partial<T3Cfg> | null): T3Cfg {
+  const D = T3_DEFAULT, r: any = (x && x.rw) || {}, t: any = (x && x.tc) || {}, l: any = (x && x.look) || {}
+  return { rw: { ...D.rw, ...r, banner: { ...D.rw.banner, ...(r.banner || {}) }, cats: Array.isArray(r.cats) && r.cats.length ? r.cats : D.rw.cats, items: Array.isArray(r.items) ? r.items : [], rate: { ...D.rw.rate, ...(r.rate || {}) } },
+    tc: { ...D.tc, ...t, packs: Array.isArray(t.packs) && t.packs.length ? t.packs : D.tc.packs }, look: { ...D.look, ...l } }
+}
+export type Order = { id: string; uid: string; nick?: string; kind: 't3rw' | 't3tc'; status: 'pending' | 'done' | 'reject'; createdAt: number; code?: string
+  item?: { id: string; name: string; pts: number; img?: string | null; cat?: string }; pts?: number; memo?: string
+  tc?: number; won?: number; depositor?: string; coins?: number
+  gift?: { code?: string; img?: string | null; note?: string } | null; doneAt?: number; by?: string; why?: string }
+/* TRICK 포인트 (rw): { pts 지금 쓸 수 있는 · all 지금까지 모은 }, rwLog 최근 30건, rwDay { d 오늘 · n 오늘 합 · by 작품별 }.
+   적립 한도는 config의 rate(하루 첫 실행 · 작품 하나 하루 · 모두 합쳐 하루). 자기 스튜디오 작품에서는 쌓이지 않아요. */
+export const RW_TIERS: { k: string; l: string; at: number; c: string }[] = [{ k: 'b', l: '브론즈', at: 0, c: '#D9A27A' }, { k: 's', l: '실버', at: 3000, c: '#C9D6E6' }, { k: 'g', l: '골드', at: 10000, c: '#F5C04A' }, { k: 'p', l: '플래티넘', at: 30000, c: '#8FE3D6' }, { k: 'd', l: '다이아', at: 80000, c: '#9ED3FF' }]
 export const rwOf = (m?: Member | null) => ({ pts: Math.max(0, Math.floor(+((m && m.rw && m.rw.pts) || 0))), all: Math.max(0, Math.floor(+((m && m.rw && m.rw.all) || 0))) })
 export const tierOf = (all: number) => { let i = 0; RW_TIERS.forEach((t, j) => { if (all >= t.at) i = j }); const cur = RW_TIERS[i], next = RW_TIERS[i + 1]; return { cur, next, k: next ? (all - cur.at) / (next.at - cur.at) : 1 } }
+export const won = (n: number) => n.toLocaleString() + '원'
 export const canEdit = (uid: string | null, isAdmin: boolean, S?: Studio) => !!S && (S.by === uid || (S.members || []).includes(uid || '') || isAdmin)
 export const owns = (me: Member | null, uid: string | null, isAdmin: boolean, w: Work, S?: Studio) => {
   if (!price(w)) return true; if (!me) return false; if (w.by === uid || isAdmin) return true; if (S && canEdit(uid, isAdmin, S)) return true

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { act, useStore } from '@/lib/store'
 import { APP_URL } from '@/lib/bridge'
 import { canEdit, rank, roadProg, roadPub, studioVars } from '@/lib/core'
-import { AppRow, Avatar, Btn, Empty, IBtn, Seg, Select, StudioLogo, cx, nickOf, vib } from '../kit'
+import { AppRow, Avatar, Btn, Empty, IBtn, Seg, Select, Sort, StudioLogo, cx, nickOf, vib } from '../kit'
 import { Ic } from '../icons'
 import { useMorph } from '../morph'
 import { RoadCard } from '../shared/Road'
@@ -47,7 +47,7 @@ export default function StudioPage({ id, sec }: { id: string; sec?: 'road' | 'ne
       <div className="relative -mt-3 flex justify-center gap-2.5 px-5">
         {S.off ? <Btn v="acc" wrap="min-w-[150px]" className="w-full" icon={<Ic n="play" s={17} fill />} onClick={(e: any) => { const w = W[0]; if (w) nav.run(w, { from: e.currentTarget }) }}>{S.name} 열기</Btn>
           : <Btn v={fol ? 'navy' : 'acc'} className="min-w-[130px]" icon={<Ic n={fol ? 'check' : 'plus'} s={17} w={2.6} />} onClick={() => { act.follow(S); vib(8) }}><span key={fol ? 1 : 0} className="act-swap">{fol ? '팔로잉' : '팔로우'}</span></Btn>}
-        {mine && <Btn v="navy" icon={<Ic n="sliders" s={17} />} onClick={() => nav.goSpace('home')}>SPACE에서 관리</Btn>}
+        {mine && <Btn v="navy" icon={<Ic n="sliders" s={17} />} onClick={() => nav.goSpace('works')}>SPACE에서 관리</Btn>}
       </div>
 
       {/* 팀 */}
@@ -80,7 +80,7 @@ export default function StudioPage({ id, sec }: { id: string; sec?: 'road' | 'ne
       )}
 
       <section className="mt-10">
-        <div className="mb-2 flex items-center justify-between gap-3 px-5"><h2 className="text-[22px] font-extrabold text-tx">작품 <small className="ml-1 text-[14px] font-bold text-tx3">{W.length}</small></h2>{W.length > 1 && <Select label="정렬" value={so} onChange={setSo} options={SORTS} />}</div>
+        <div className="mb-2 flex items-center justify-between gap-3 px-5"><h2 className="text-[22px] font-extrabold text-tx">작품 <small className="ml-1 text-[14px] font-bold text-tx3">{W.length}</small></h2>{W.length > 1 && <Sort label="정렬" value={so} onChange={setSo} options={SORTS} />}</div>
         {W.length ? sortBy(W, so).map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />) : <Empty icon="box" t="아직 올린 작품이 없어요" sub="첫 작품이 올라오면 여기에 나와요." />}
       </section>
       <div className="h-[calc(var(--sab)+120px)]" />

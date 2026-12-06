@@ -1,14 +1,15 @@
-// E3 뼈대: 두 세계(STORE · SPACE)가 나란히 있고, 아래 탭 바 하나를 같이 써요.
-//  - STORE의 [홈]을 누르면 STORE가 왼쪽으로 밀려나고 SPACE가 들어와요. 탭 바의 [홈]은 오른쪽 끝에서 왼쪽 끝으로 옮겨 가요.
+// E3 뼈대: 두 세계(STORE · SPACE)가 나란히 있고, 아래 탭 바 하나를 같이 써요. 처음엔 언제나 STORE.
+//  - STORE 탭 바 옆의 [스페이스]를 누르면 STORE가 왼쪽으로 밀려나고 SPACE가 들어와요.
 //  - SPACE의 [스토어]를 누르거나, SPACE 첫 화면에서 왼쪽 끝을 오른쪽으로 밀면 STORE로 돌아가요.
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { getState, setSid, setWorld, useStore, type World } from '@/lib/store'
 import { owns, type Work } from '@/lib/core'
-import { dragDko, inDko, listenDko, reportHash, toDko } from '@/lib/bridge'
+import { listenDko, reportHash } from '@/lib/bridge'
 import { NavCtx, PageBack, rectOf, type Fr, type Nav, type Page, type SpaceTab, type StoreTab } from './nav'
 import { useEdgeSwipe } from './swipe'
 import { Ic } from './icons'
 import { Toasts, cx, vib } from './kit'
+import { RewardPop } from './pages/Reward'
 import { GlassLens } from '@/components/liquid-glass'
 import Discover from './store/Discover'
 import Browse from './store/Browse'
@@ -19,8 +20,11 @@ import ListPage from './pages/ListPage'
 import Help from './pages/Help'
 import Review from './pages/Review'
 import PayWindow from './pages/PayWindow'
+import WalletPage from './shared/Wallet'
+import Reward from './pages/Reward'
+import T3Admin from './pages/T3Admin'
 import Player from './pages/Player'
-import SpaceHome from './space/Home'
+import MePage from './space/Home'
 import Works from './space/Works'
 import Roadmap from './space/Roadmap'
 import Team from './space/Team'
@@ -32,7 +36,7 @@ import { PhotoHost } from './PhotoEditor'
 import { grow } from './morph'
 
 const STORE_TABS: StoreTab[] = ['today', 'apps', 'games', 'search']
-const SPACE_TABS: SpaceTab[] = ['home', 'works', 'road', 'team', 'stats']
+const SPACE_TABS: SpaceTab[] = ['works', 'road', 'team', 'stats']
 
 function parseStore(): Page[] { const m = location.hash.match(/^#\/(app|studio)\/([\w-]+)/); return m ? [m[1] === 'app' ? { k: 'app', id: m[2] } : { k: 'dev', id: m[2] }] : [] }
 function parseSpace(): { sid?: string; page?: Page } {
@@ -55,7 +59,7 @@ function Main() {
   const world = useStore(s => s.world)
   const sp0 = useRef(parseSpace())
   const [tab, setTabS] = useState<StoreTab>(() => (sessionStorage.getItem('e3-tab') as StoreTab) || 'today')
-  const [stab, setSTabS] = useState<SpaceTab>(() => (sessionStorage.getItem('e3-stab') as SpaceTab) || 'home')
+  const [stab, setSTabS] = useState<SpaceTab>(() => { const v = sessionStorage.getItem('e3-stab') as SpaceTab; return SPACE_TABS.includes(v) ? v : 'works' })
   const [sStack, setSStack] = useState<Page[]>(() => getState().world === 'store' ? parseStore() : [])
   const [pStack, setPStack] = useState<Page[]>(() => sp0.current.page ? [sp0.current.page] : [])
   const [player, setPlayer] = useState<{ w: Work & { _code?: string }; fr?: Fr } | null>(null)
@@ -91,7 +95,8 @@ function Main() {
     pop: () => setStack(s => s.slice(0, -1)),
     openApp: (w, o) => { const other = getState().world !== 'store'; if (other) setWorld('store'); setSStack(s => [...s, { k: 'app', id: w.id, buy: o && o.buy, fr: other ? undefined : rectOf(o && o.from) }]) },
     openDev: (S, o) => { const id = typeof S === 'string' ? S : S.id; const other = getState().world !== 'store'; if (other) setWorld('store'); setSStack(s => [...s, { k: 'dev', id, sec: o && o.sec, fr: other ? undefined : rectOf(o && o.from) }]) },
-    run: (w, o) => { const st = getState(); const S = st.studios.find(x => x.id === w.studio); if (owns(st.me, st.uid, st.isAdmin, w, S)) { recent(w.id); setPlayer({ w, fr: rectOf(o && o.from) }) } else setSStack(s => [...s, { k: 'app', id: w.id, buy: true }]) },
+    // 공식 앱(DKO)은 E3 안에 겹쳐 열면 오류가 잦아서 새 창으로 열어요
+    run: (w, o) => { if (w.off && w.url) { window.open(w.url, '_blank', 'noopener'); return } const st = getState(); const S = st.studios.find(x => x.id === w.studio); if (owns(st.me, st.uid, st.isAdmin, w, S)) { recent(w.id); setPlayer({ w, fr: rectOf(o && o.from) }) } else setSStack(s => [...s, { k: 'app', id: w.id, buy: true }]) },
     preview: (w, o) => setPlayer({ w, fr: rectOf(o && o.from) }),
     list: (title, L, rank) => setSStack(s => [...s, { k: 'list', title, ids: L.map(w => w.id), rank }]),
     edit: (id, step) => { if (getState().world !== 'space') setWorld('space'); setPStack(s => [...s, { k: 'edit', id, step }]) },
@@ -99,7 +104,7 @@ function Main() {
     goStore: () => setWorld('store'),
   }), [tab, stab, stack, world])
 
-  // 첫 화면에서 왼쪽 끝을 밀면: STORE는 DKO로(안에 열렸을 때), SPACE는 STORE로
+  // SPACE 첫 화면에서 왼쪽 끝을 밀면 STORE로 (STORE → DKO 되돌아가기는 오류가 잦아 뺐어요)
   const moveWorlds = (x: number, anim: boolean) => {
     const sp = spaceEl.current, st = storeEl.current; if (!sp || !st) return
     const W = window.innerWidth, k = Math.min(1, x / W)
@@ -109,7 +114,6 @@ function Main() {
     st.style.transform = `translate3d(${-28 * (1 - k)}%,0,0) scale(${0.96 + 0.04 * k})`; st.style.filter = `brightness(${0.55 + 0.45 * k})`; st.style.borderRadius = 32 * (1 - k) + 'px'
   }
   const clearInline = () => { for (const e of [spaceEl.current, storeEl.current]) if (e) { e.style.transition = ''; e.style.transform = ''; e.style.filter = ''; e.style.borderRadius = '' } }
-  useEdgeSwipe(storeEl, toDko, { enabled: world === 'store' && inDko() && sStack.length === 0 && !player, move: dragDko })
   useEdgeSwipe(spaceEl, () => { setWorld('store'); setTimeout(clearInline, 480) }, { enabled: world === 'space' && pStack.length === 0 && !player, move: moveWorlds })
 
   return (
@@ -125,15 +129,17 @@ function Main() {
           <Stack pages={sStack} onBack={() => setSStack(s => s.slice(0, -1))} world="store" />
         </div>
         <div ref={spaceEl} data-w="space" className={cx('world z-[2]', world !== 'space' && 'off-r')} aria-hidden={world !== 'space'}>
+          <div aria-hidden className="world-cosmos space-sky"><i /><i /><b /><b /></div>
           {SPACE_TABS.map(k => (
             <section key={k} data-glass-scope="" ref={el => { scrollers.current['p-' + k] = el }} className={cx('tab-scroll space-sky absolute inset-0 overflow-y-auto overscroll-contain', k === stab && 'on')} hidden={k !== stab}>
-              {k === 'home' ? <SpaceHome /> : k === 'works' ? <Works /> : k === 'road' ? <Roadmap /> : k === 'team' ? <Team /> : <Stats />}
+              {k === 'works' ? <Works /> : k === 'road' ? <Roadmap /> : k === 'team' ? <Team /> : <Stats />}
               <div className="h-[calc(var(--sab)+120px)]" />
             </section>
           ))}
           <Stack pages={pStack} onBack={() => setPStack(s => s.slice(0, -1))} world="space" />
         </div>
         <TabBar world={world} tab={tab} stab={stab} />
+        <div data-w={world} className="contents"><RewardPop /></div>
         {player && <div data-w={world} className="contents"><Player w={player.w} fr={player.fr} onClose={() => setPlayer(null)} /></div>}
         <div data-w={world} className="contents"><Toasts /></div>
         <PhotoHost />
@@ -148,7 +154,7 @@ function Stack({ pages, onBack, world }: { pages: Page[]; onBack: () => void; wo
   return <>{pages.map((p, i) => (
     <PageFrame key={i + p.k + ((p as any).id || '')} depth={pages.length - 1 - i} onBack={onBack} world={world} fr={(p as any).fr}>
       {p.k === 'app' ? <AppPage id={p.id} buy={p.buy} /> : p.k === 'dev' ? <StudioPage id={p.id} sec={p.sec} /> : p.k === 'list' ? <ListPage title={p.title} ids={p.ids} rank={p.rank} />
-        : p.k === 'edit' ? <Editor id={p.id} step={p.step} /> : p.k === 'news' ? <NewsEditor /> : p.k === 'help' ? <Help topic={p.topic} /> : p.k === 'review' ? <Review /> : <StudioEdit fresh={p.fresh} />}
+        : p.k === 'edit' ? <Editor id={p.id} step={p.step} /> : p.k === 'news' ? <NewsEditor /> : p.k === 'help' ? <Help topic={p.topic} /> : p.k === 'review' ? <Review /> : p.k === 'wallet' ? <WalletPage tab={p.tab} /> : p.k === 'reward' ? <Reward tab={p.tab} /> : p.k === 't3admin' ? <T3Admin tab={p.tab} /> : p.k === 'me' ? <MePage /> : <StudioEdit fresh={p.fresh} />}
     </PageFrame>
   ))}</>
 }
@@ -172,17 +178,17 @@ function PageFrame({ children, depth, onBack, world, fr }: { children: ReactNode
   )
 }
 /* ── 탭 바 ──
-   유리 렌즈(Liquid Glass 키트의 GlassLens)가 고른 칸으로 미끄러지며 아이콘을 비춰요. 곡률: 막대 28 · 칸 23 · 옆 버튼 22.
-   옆의 둥근 사각 버튼은 다른 세계로 가는 문: STORE에서는 [홈], SPACE에서는 [스토어].
-   세계가 바뀌면 [홈]이 옆 버튼 자리에서 막대 왼쪽 끝으로 날아가요(FLIP).
+   유리 렌즈(Liquid Glass 키트의 GlassLens)가 고른 칸으로 미끄러지며 아이콘을 비춰요. 곡률: 막대 28 · 칸 23 · 옆 버튼 28.
+   옆의 둥근 사각 버튼은 다른 세계로 가는 문: STORE에서는 [스페이스], SPACE에서는 [스토어]. 곡률은 막대와 같은 28.
+   세계가 바뀌면 칸들이 제자리로 미끄러져요(FLIP).
    내리면 막대가 지금 탭 하나만 남기고 줄어들고, 올리거나 막대를 누르면 다시 펴져요 (iOS 26). */
 type TI = { k: string; l: string; ic: string; on: boolean; go: () => void }
 function TabBar({ world, tab, stab }: { world: World; tab: StoreTab; stab: SpaceTab }) {
   const nav = useContext(NavCtx)
   const items: TI[] = world === 'store'
-    ? [{ k: 'today', l: '발견', ic: 'compass', on: tab === 'today', go: () => nav.setTab('today') }, { k: 'apps', l: '앱', ic: 'grid', on: tab === 'apps', go: () => nav.setTab('apps') }, { k: 'games', l: '게임', ic: 'game', on: tab === 'games', go: () => nav.setTab('games') }, { k: 'search', l: '검색', ic: 'search', on: tab === 'search', go: () => nav.setTab('search') }]
-    : [{ k: 'home', l: '홈', ic: 'home', on: stab === 'home', go: () => nav.setSTab('home') }, { k: 'works', l: '작품', ic: 'box', on: stab === 'works', go: () => nav.setSTab('works') }, { k: 'road', l: '로드맵', ic: 'road', on: stab === 'road', go: () => nav.setSTab('road') }, { k: 'team', l: '팀', ic: 'team', on: stab === 'team', go: () => nav.setSTab('team') }, { k: 'stats', l: '분석', ic: 'chart', on: stab === 'stats', go: () => nav.setSTab('stats') }]
-  const side: TI = world === 'store' ? { k: 'home', l: '홈', ic: 'home', on: false, go: () => nav.goSpace() } : { k: 'store', l: '스토어', ic: 'bag', on: false, go: () => nav.goStore() }
+    ? [{ k: 'today', l: '탐색', ic: 'compass', on: tab === 'today', go: () => nav.setTab('today') }, { k: 'apps', l: '앱', ic: 'grid', on: tab === 'apps', go: () => nav.setTab('apps') }, { k: 'games', l: '게임', ic: 'game', on: tab === 'games', go: () => nav.setTab('games') }, { k: 'search', l: '검색', ic: 'search', on: tab === 'search', go: () => nav.setTab('search') }]
+    : [{ k: 'works', l: '작품', ic: 'box', on: stab === 'works', go: () => nav.setSTab('works') }, { k: 'road', l: '로드맵', ic: 'road', on: stab === 'road', go: () => nav.setSTab('road') }, { k: 'team', l: '콜라보', ic: 'collab', on: stab === 'team', go: () => nav.setSTab('team') }, { k: 'stats', l: '분석', ic: 'chart', on: stab === 'stats', go: () => nav.setSTab('stats') }]
+  const side: TI = world === 'store' ? { k: 'space', l: '스페이스', ic: 'orbit', on: false, go: () => nav.goSpace() } : { k: 'store', l: '스토어', ic: 'bag', on: false, go: () => nav.goStore() }
   const cur = world === 'store' ? tab : stab
   const wrap = useRef<HTMLElement>(null)
   const rects = useRef<Record<string, DOMRect>>({}), lastWorld = useRef(world)
@@ -203,6 +209,12 @@ function TabBar({ world, tab, stab }: { world: World; tab: StoreTab; stab: Space
     return () => document.removeEventListener('scroll', f, { capture: true } as any)
   }, [])
   useEffect(() => setMini(false), [world, cur])
+  // 줄어들 때 첫 프레임부터 움직이도록 지금 막대 너비를 max-width 시작값으로 잡아 둬요
+  useLayoutEffect(() => {
+    const W = wrap.current; if (!W) return
+    const f = () => { const row = W.firstElementChild as HTMLElement | null; if (row) W.style.setProperty('--tbw', Math.max(120, row.clientWidth - 72) + 'px') }
+    f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f)
+  }, [])
   useLayoutEffect(() => {
     const W = wrap.current; if (!W) return
     const els = [...W.querySelectorAll<HTMLElement>('[data-k]')]
@@ -223,7 +235,7 @@ function TabBar({ world, tab, stab }: { world: World; tab: StoreTab; stab: Space
         <GlassLens value={world + ':' + cur} />
         {items.map((it, i) => (
           <button key={world + it.k} data-k={it.k} type="button" role="tab" aria-selected={it.on} aria-label={it.l} onClick={e => { e.stopPropagation(); tap(it) }}
-            className={cx('tb-i relative flex h-[54px] cursor-pointer flex-col items-center justify-center gap-[3px] rounded-[23px] outline-none', it.on ? 'text-[var(--c-lenstx)] [[data-glass-traveling]_&]:text-tx2' : 'text-tx2', it.k !== 'home' && 'tb-new')} style={{ ['--d' as string]: i * 40 + 'ms' }}>
+            className={cx('tb-i relative flex h-[54px] cursor-pointer flex-col items-center justify-center gap-[3px] rounded-[23px] outline-none', it.on ? 'text-[var(--c-lenstx)] [[data-glass-traveling]_&]:text-tx2' : 'text-tx2', 'tb-new')} style={{ ['--d' as string]: i * 40 + 'ms' }}>
             {it.on && <span data-glass-highlight="" className="absolute inset-0 rounded-[23px] bg-[var(--c-lenshl)] transition-opacity duration-150 [[data-glass-moving]_&]:opacity-0" />}
             <span className="tb-ic relative z-20 flex"><Ic n={it.ic} s={23} fill={it.on} className={it.on ? 'ti on' : 'ti'} /></span>
             <span className="tb-l relative z-20 text-[10.5px] font-bold tracking-[-0.01em]">{it.l}</span>
@@ -231,8 +243,8 @@ function TabBar({ world, tab, stab }: { world: World; tab: StoreTab; stab: Space
         ))}
       </div>
       <button key={'side-' + side.k} data-k={side.k} type="button" aria-label={side.l} onClick={() => { vib(8); side.go() }}
-        className={cx('tb tb-side rim pointer-events-auto relative grid shrink-0 place-items-center rounded-[22px] text-tx', mini ? 'size-[56px]' : 'size-[64px]')}>
-        <span className="tb-ic flex flex-col items-center gap-[3px]"><Ic n={side.ic} s={23} /><span className={cx('tb-l text-[10.5px] font-bold', mini && 'hidden')}>{side.l}</span></span>
+        className={cx('tb tb-side rim pointer-events-auto relative grid shrink-0 place-items-center rounded-hero text-tx', mini && 'mini')}>
+        <span className="tb-ic flex flex-col items-center gap-[3px]"><Ic n={side.ic} s={23} /><span className="tb-l text-[10.5px] font-bold">{side.l}</span></span>
       </button>
       </div>
     </nav>

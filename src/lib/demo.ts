@@ -1,7 +1,7 @@
 // 예시 데이터 (?demo · 미리보기 주소) — 연결 없이 화면을 둘러볼 수 있어요
 import type { Member } from './core'
 
-export const DEMO_ME: Member = { id: 'me', uid: 'me', nick: '트릭이', auth: 'admin', coins: 1240, tc: 86, rw: { pts: 412, all: 1180 }, rwLog: [{ at: Date.now() - 5 * 3600000, n: 10, t: '네온 러너 · 3분 기록 달성', w: 'w7' }, { at: Date.now() - 26 * 3600000, n: 2, t: '픽셀 아트 보드 · 오늘 첫 실행', w: 'w4' }], tcLog: [{ at: Date.now() - 2 * 86400000, n: 50, t: 'D-ot 500로 충전' }, { at: Date.now() - 86400000, n: -12, t: '픽셀 아트 보드', w: 'w4' }], owned: {}, stApps: ['w2', 'w3'], e3pic: null }
+export const DEMO_ME: Member = { id: 'me', uid: 'me', nick: '트릭이', auth: 'admin', coins: 1240, tc: 86, rw: { pts: 13250, all: 21800 }, rwLog: [{ at: Date.now() - 5 * 3600000, n: 10, t: '네온 러너 · 3분 기록 달성', w: 'w7' }, { at: Date.now() - 26 * 3600000, n: 2, t: '픽셀 아트 보드 · 오늘 첫 실행', w: 'w4' }], tcLog: [{ at: Date.now() - 2 * 86400000, n: 100, t: '충전 · 입금 확인 (T7QX2)' }, { at: Date.now() - 86400000, n: -12, t: '픽셀 아트 보드', w: 'w4' }], owned: {}, stApps: ['w2', 'w3'], e3pic: null }
 const H = 3600000, D = 86400000
 const game = (title: string, bg: string, fg: string) => `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:${bg};color:${fg};font:600 18px system-ui;display:grid;place-items:center;touch-action:manipulation}b{font-size:64px}button{font:800 20px system-ui;padding:16px 28px;border:0;border-radius:18px;background:${fg};color:${bg}}</style></head><body><div style="text-align:center"><p>${title}</p><b id=n>0</b><p id=h></p><button onclick="n.textContent=++c;localStorage.setItem('c',c);if(c%20===0)parent.postMessage({t3reward:{id:'r'+c,n:3,why:c+'번 탭 달성'}},'*')">탭!</button><p><button id=pb style="font-size:14px;padding:10px 16px;opacity:.85">부스터 · 5 TC</button></p></div><script>var c=+localStorage.getItem('c')||0;n.textContent=c;h.textContent='저장된 점수가 이어져요';pb.onclick=function(){parent.postMessage({t3pay:{id:'b'+Date.now(),n:5,item:'부스터 x3'}},'*')};addEventListener('message',function(e){if(e.data&&e.data.t3payDone){h.textContent=e.data.ok?'부스터 3개 받았어요! 남은 TC '+e.data.bal:'결제를 취소했어요'}if(e.data&&e.data.t3rewardDone){h.textContent=e.data.got?'리워드 +'+e.data.got+'P!':'오늘 리워드 한도예요'}})</script></body></html>`
 /** 예시 사진: 그라데이션 풍경 (SVG) */
@@ -53,6 +53,16 @@ export function demoSeed() {
     { id: 't3', w: 'team:s1', uid: 'u1', t: '카트에 경적 버튼 넣으면 어때요? 누르면 이모지가 머리 위에 떠요', idea: true, at: t - 3 * H, ups: { me: 'up' } },
     { id: 't4', w: 'team:s1', uid: 'u1', t: '[사진]', img: photo('#B9DEFF', '#1579E6', '#fff', 'TRACK SKETCH'), iw: 800, ih: 500, at: t - 2 * H, ups: {} },
   ]
-  return { studios, works, workcode: codes, members, workcm, accounts: [] }
+  const it = (id: string, name: string, cat: string, pts: number, o: any = {}) => ({ id, name, cat, pts, on: true, img: null, stock: null, tag: null, desc: '', how: '보관함에 도착한 쿠폰 번호를 매장이나 앱에서 보여 주세요.', ...o })
+  const config = [{ id: 't3', rw: { open: true, banner: { t: 'TRICK REWARD 상점 오픈!', s: '게임을 플레이하고, 다양한 리워드를 교환하세요!' }, rate: { first: 10, work: 300, day: 1000 },
+    items: [it('i1', '버거 세트 쿠폰', 'food', 15000, { tag: 'limit', stock: 5, desc: '버거 · 감자튀김 · 음료 세트' }), it('i2', '아이스 아메리카노', 'food', 12000, { tag: 'hot' }), it('i3', '앱 마켓 기프트카드 1만원', 'card', 10000), it('i4', '간편결제 포인트 7천원', 'card', 7000, { tag: 'new' }),
+      it('i5', '문화상품권 1만원', 'voucher', 7000), it('i6', '배달 쿠폰 1만원', 'voucher', 8000), it('i7', '랜덤 게임 아이템 쿠폰', 'game', 5000, { tag: 'hot' }), it('i8', 'DKO 프리미엄 패스 1주', 'game', 3000, { tag: 'new', stock: 20 })] },
+    tc: { bank: '', dotRate: 10 }, look: { today: 'aurora' } }]
+  const orders = [
+    { id: 'o1', uid: 'u2', nick: '하늘', kind: 't3rw', status: 'pending', item: { id: 'i7', name: '랜덤 게임 아이템 쿠폰', pts: 5000, img: null, cat: 'game' }, pts: 5000, memo: '', code: 'RQ2K8D', createdAt: t - 3 * H },
+    { id: 'o2', uid: 'u3', nick: '보라색오리', kind: 't3tc', status: 'pending', tc: 550, won: 5000, depositor: '김보라', code: 'TX81LM', coins: 0, createdAt: t - 5 * H },
+    { id: 'o3', uid: 'me', nick: '트릭이', kind: 't3rw', status: 'done', item: { id: 'i2', name: '아이스 아메리카노', pts: 12000, img: null, cat: 'food' }, pts: 12000, code: 'RA9P2Z', gift: { code: '9182-4410-2231', note: '전국 매장에서 써요 · 유효기간 2027. 3. 6' }, doneAt: t - 20 * H, createdAt: t - 2 * D },
+  ]
+  return { studios, works, workcode: codes, members, workcm, accounts: [], config, orders, notifs: [] }
 }
 function ym(k: number) { const d = new Date(); const x = new Date(d.getFullYear(), d.getMonth() + k, 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') }

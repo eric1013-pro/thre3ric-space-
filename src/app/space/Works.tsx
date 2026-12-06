@@ -2,11 +2,12 @@
 import { useState, type CSSProperties } from 'react'
 import { act, useStore } from '@/lib/store'
 import { ago, avg, bytes, catL, fnum, nLikes, nPlayers, price } from '@/lib/core'
-import { AppIcon, Leaving, OgChip, Seg, Select, cx } from '../kit'
+import { AppIcon, Leaving, OgChip, Seg, Select, Sort, cx } from '../kit'
 import { Ic } from '../icons'
 import { NewsCard, newsOf } from '../shared/News'
 import { useNav } from '../nav'
 import Head from '../shared/Head'
+import { StudioOverview } from './Home'
 import { NoStudio, StudioSwitch, useCur } from './common'
 
 const SORT = [{ value: 'up', label: '최근 고친 순', icon: 'clock' }, { value: 'hot', label: '많이 연 순', icon: 'flame' }, { value: 'star', label: '별점 순', icon: 'star' }, { value: 'fb', label: '반응 많은 순', icon: 'chat' }]
@@ -18,14 +19,15 @@ export default function Works() {
   const [v, setV] = useState<'works' | 'news'>('works')
   const [so, setSo] = useState('up')
   const [gone, setGone] = useState<Record<string, 1>>({})
-  if (!S) return <><Head title="작품" sub="E3 SPACE" /><NoStudio what="작품 올리기" /></>
+  if (!S) return <><Head title="작품" /><StudioOverview /></>
   const nc = (id: string) => cms.filter(c => c.w === id && !c.re).length
   const W = works.filter(w => w.studio === S.id).sort((a, b) => so === 'hot' ? (+(b.plays || 0)) - (+(a.plays || 0)) : so === 'star' ? avg(b) - avg(a) : so === 'fb' ? nc(b.id) - nc(a.id) : (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
   const news = newsOf(cms, S.id)
   return (
     <>
       <Head title="작품" sub={S.name} right={<StudioSwitch S={S} />} />
-      <div className="px-5"><Seg value={v} onChange={setV} options={[{ value: 'works', label: <><Ic n="box" s={15} />작품</>, n: W.length }, { value: 'news', label: <><Ic n="image" s={15} />소식</>, n: news.length }]} /></div>
+      <StudioOverview />
+      <div className="mt-7 px-5"><Seg value={v} onChange={setV} options={[{ value: 'works', label: <><Ic n="box" s={15} />작품</>, n: W.length }, { value: 'news', label: <><Ic n="image" s={15} />소식</>, n: news.length }]} /></div>
       {v === 'works' ? (
         <div key="w" className="swap-in">
           <div className="mt-4 px-5">
@@ -35,7 +37,7 @@ export default function Works() {
               <span className="relative"><b className="block text-[18px] font-black text-tx">새 작품 올리기</b><small className="text-[13px] text-tx2">HTML 파일 · 코드 붙여넣기 · 사이트 연결</small></span>
             </button>
           </div>
-          {W.length > 1 && <div className="mt-6 flex items-center justify-between px-5"><span className="text-[14px] font-bold text-tx2">올린 작품 {W.length}</span><Select label="정렬" value={so} onChange={setSo} options={SORT} /></div>}
+          {W.length > 1 && <div className="mt-6 flex items-center justify-between px-5"><span className="text-[14px] font-bold text-tx2">올린 작품 {W.length}</span><Sort label="정렬" value={so} onChange={setSo} options={SORT} /></div>}
           <div className="mt-3 flex flex-col gap-2.5 px-5">
             {W.map((w, i) => (
               <div key={w.id} className="card rise rounded-card p-3" style={{ '--d': i * 35 + 'ms' } as CSSProperties}>

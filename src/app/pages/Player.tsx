@@ -11,6 +11,7 @@ import { Ic } from '../icons'
 import { Morph, MenuButton, MenuItem, MenuSep, grow, useMorph } from '../morph'
 import { useNav, type Fr } from '../nav'
 import { shareUrl, Write } from './AppPage'
+import ShareSheet from './ShareSheet'
 
 const isWeb = (u?: string) => !!u && /^https?:\/\//i.test(u)
 
@@ -23,7 +24,7 @@ export default function Player({ w, onClose, fr }: { w: Work & { _code?: string 
   const [code, setCode] = useState<string | null>(w.kind === 'code' ? (w._code != null ? w._code : null) : '')
   const [k, setK] = useState(0), [ld, setLd] = useState(true), [slow, setSlow] = useState(false), [out, setOut] = useState(false), [fs, setFs] = useState(false)
   const ifr = useRef<HTMLIFrameElement>(null), box = useRef<HTMLDivElement>(null)
-  const fbM = useMorph(), payM = useMorph()
+  const fbM = useMorph(), payM = useMorph(), shareM = useMorph()
   // 작품 안 결제 다리: 게임이 parent.postMessage({ t3pay: { id, n, item } }) 를 보내면 확인 창을 띄우고, 결과를 { t3payDone: id, ok, bal } 로 돌려줘요.
   // 잔액만 물어보면({ t3bal: id }) { t3balIs: id, bal } 로 알려 줘요.
   const [req, setReq] = useState<{ id: string; n: number; item: string } | null>(null)
@@ -39,7 +40,7 @@ export default function Player({ w, onClose, fr }: { w: Work & { _code?: string 
       if (d.t3reward && typeof d.t3reward === 'object') {
         const id = d.t3reward.id
         if (draft) { reply({ t3rewardDone: id, ok: false, got: 0, why: 'preview' }); return }
-        act.reward(w, +d.t3reward.n || 0, String(d.t3reward.why || '')).then(got => { reply({ t3rewardDone: id, ok: got > 0, got, pts: rwOf(getState().me).pts, why: got ? '' : 'limit' }); if (got) toast('+' + got + ' THRE3RIC 리워드 · ' + String(d.t3reward.why || w.title).slice(0, 24), 'ok') })
+        act.reward(w, +d.t3reward.n || 0, String(d.t3reward.why || '')).then(got => { reply({ t3rewardDone: id, ok: got > 0, got, pts: rwOf(getState().me).pts, why: got ? '' : 'limit' }); if (got) window.dispatchEvent(new CustomEvent('e3-reward', { detail: { n: got, why: String(d.t3reward.why || w.title).slice(0, 24) } })) })
       }
       if (d.t3pay && typeof d.t3pay === 'object') {
         const n = Math.round(+d.t3pay.n || 0)
@@ -83,7 +84,7 @@ export default function Player({ w, onClose, fr }: { w: Work & { _code?: string 
             {web && <MenuItem i={2} icon="external" onSelect={site}>사이트에서 열기</MenuItem>}
             {!draft && <><MenuSep />
               <MenuItem i={3} icon="info" onSelect={() => { close(); setTimeout(() => nav.openApp(w), 400) }}>앱 정보 · 리뷰</MenuItem>
-              <MenuItem i={4} icon="share" onSelect={async () => { const u = shareUrl(w); try { if (navigator.share) await navigator.share({ title: w.title, url: u }); else { await navigator.clipboard.writeText(u); toast('링크를 복사했어요', 'ok') } } catch { } }}>공유하기</MenuItem></>}
+              <MenuItem i={4} icon="share" onSelect={() => setTimeout(() => shareM.open(), 200)}>공유하기</MenuItem></>}
           </MenuButton>
         </span>
       </header>
@@ -100,9 +101,10 @@ export default function Player({ w, onClose, fr }: { w: Work & { _code?: string 
           </div>
         </div>}
       </div>
-      {req && <Morph m={payM} place="center" width={380} label="트릭 코인 결제"><PaySheet w={w} item={req.item} n={req.n} onResult={ok => { reply({ t3payDone: req.id, ok, bal: tcOf(getState().me) }); if (ok) toast(req.item + ' · ' + req.n + ' TC 결제했어요', 'ok') }} /></Morph>}
+      {req && <Morph m={payM} place="center" width={380} label="THRE3RIC COIN 결제"><PaySheet w={w} item={req.item} n={req.n} onResult={ok => { reply({ t3payDone: req.id, ok, bal: tcOf(getState().me) }); if (ok) toast(req.item + ' · ' + req.n + ' COIN 결제했어요', 'ok') }} /></Morph>}
       {(!draft || T) && <Morph m={fbM} place="anchor" width={360} align="end" label="피드백">{T ? <Write w={{ id: T.w || 'test:' + T.sid, studio: T.sid, title: w.title, kind: 'code' } as Work} kind="fb" test={{ bt: T.ph, rd: T.rid, v: T.v }} /> : <Write w={w.url && w.off ? { ...w, url: undefined } as Work : w} kind="fb" />}</Morph>}
-      {fs && <span className="swap-in absolute right-3 top-[calc(var(--sat)+8px)] z-20"><Btn v="navy" size="sm" icon={<Ic n="shrink" s={14} />} onClick={exitFull}>나가기</Btn></span>}
+      {fs && <span className="swap-in absolute right-3 top-[calc(var(--sat)+8px)] z-20"><IBtn n="shrink" label="전체 화면 나가기" size="sm" onClick={exitFull} /></span>}
+      {!draft && <ShareSheet m={shareM} url={shareUrl(w)} head={<AppIcon w={w} size={48} />} it={{ k: 'work', lab: 'E3 STORE', t: w.title, s: [S && S.name, (w.desc || '').split('\n')[0]].filter(Boolean).join(' · ').slice(0, 80), text: shareUrl(w), link: { work: w.id } }} />}
     </div>
   )
 }

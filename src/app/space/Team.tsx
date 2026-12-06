@@ -1,8 +1,9 @@
-// SPACE 팀: 채팅(아이디어 · 사진 · 반응 · 답장) / 멤버(역할 · 초대)
+// SPACE 콜라보: 같이 만드는 사람들의 자리 — 대화(아이디어 · 사진 · 반응 · 답장) / 아이디어 보드(투표 → 로드맵) / 멤버(역할 · 초대)
+//  역할 나눔: [작품] 올리고 고치기 · [로드맵] 계획과 테스트 · [콜라보] 사람과 대화 · [분석] 숫자와 피드백
 // 채팅은 공동 스튜디오(2명 이상)가 되면 열려요. 피드백과 통계는 [분석] 탭으로 옮겼어요.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { act, space, useStore } from '@/lib/store'
-import { hhmm, roadOf, type Comment, type Studio } from '@/lib/core'
+import { ago, hhmm, roadOf, type Comment, type Studio } from '@/lib/core'
 import { Avatar, Btn, FIELD, Img, cx, nickOf, pickFile, vib } from '../kit'
 import { Mascot } from '../Mascot'
 import { Ic } from '../icons'
@@ -19,17 +20,17 @@ const rxOf = (k: string) => RX.find(r => r[0] === k) || RX[0]
 export default function Team() {
   const { S } = useCur()
   const cms = useStore(s => s.cms)
-  const [v, setV] = useState<'chat' | 'crew'>('chat')
-  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setV(d === 'crew' ? 'crew' : 'chat') }; window.addEventListener('e3-team', f); return () => window.removeEventListener('e3-team', f) }, [])
-  if (!S) return <><Head title="팀" sub="E3 SPACE" /><NoStudio what="팀 채팅" /></>
+  const [v, setV] = useState<'chat' | 'idea' | 'crew'>('chat')
+  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setV(d === 'crew' ? 'crew' : d === 'idea' ? 'idea' : 'chat') }; window.addEventListener('e3-team', f); return () => window.removeEventListener('e3-team', f) }, [])
+  if (!S) return <><Head title="콜라보" /><NoStudio what="팀 채팅" /></>
   const team = [S.by, ...(S.members || [])].filter((x, i, a) => x && a.indexOf(x) === i)
   const coop = team.length >= 2
-  const nMsg = cms.filter(c => c.w === 'team:' + S.id).length
+  const nMsg = cms.filter(c => c.w === 'team:' + S.id).length, nIdea = cms.filter(c => c.w === 'team:' + S.id && c.idea).length
   return (
     <>
-      <Head title="팀" sub={coop ? S.name + ' · ' + team.length + '명이 함께' : S.name} right={<StudioSwitch S={S} />} />
-      <div className="px-5"><Seg value={v} onChange={setV} options={[{ value: 'chat', label: <><Ic n={coop ? 'chat' : 'lock'} s={15} />채팅</>, n: coop ? nMsg || undefined : undefined }, { value: 'crew', label: <><Ic n="users" s={15} />멤버</>, n: team.length }]} /></div>
-      <div key={v} className="swap-in">{v === 'crew' ? <Crew S={S} /> : coop ? <Chat S={S} /> : <CoopGate S={S} onInvite={() => setV('crew')} />}</div>
+      <Head title="콜라보" sub={coop ? S.name + ' · ' + team.length + '명이 함께' : S.name} right={<StudioSwitch S={S} />} />
+      <div className="px-5"><Seg value={v} onChange={setV} options={[{ value: 'chat', label: <><Ic n={coop ? 'chat' : 'lock'} s={15} />대화</>, n: coop ? nMsg || undefined : undefined }, { value: 'idea', label: <><Ic n="idea" s={15} />아이디어</>, n: nIdea || undefined }, { value: 'crew', label: <><Ic n="users" s={15} />멤버</>, n: team.length }]} /></div>
+      <div key={v} className="swap-in">{v === 'crew' ? <Crew S={S} /> : v === 'idea' ? <Ideas S={S} go={() => setV('chat')} /> : coop ? <Chat S={S} /> : <CoopGate S={S} onInvite={() => setV('crew')} />}</div>
     </>
   )
 }
@@ -44,6 +45,37 @@ function CoopGate({ S, onInvite }: { S: Studio; onInvite: () => void }) {
       <div className="mt-4 grid grid-cols-3 gap-2 text-left">{[['chat', '팀 채팅'], ['idea', '아이디어 → 로드맵'], ['users', '역할 나누기']].map(([ic, l], i) => (
         <span key={l} className="rise rounded-btn bg-fill p-2.5" style={{ '--d': 120 + i * 50 + 'ms' } as CSSProperties}><Ic n={ic} s={18} className="text-acctx" /><small className="mt-1 block text-[11.5px] font-bold leading-tight text-tx">{l}</small></span>))}</div>
       <Btn v="acc" className="mt-5 w-full" wrap="w-full" icon={<Ic n="plus" s={18} w={2.4} />} onClick={onInvite}>{S.name}에 크루 초대하기</Btn>
+    </div>
+  )
+}
+
+/* ── 아이디어 보드: 대화에서 '아이디어'로 보낸 카드만 모아 표(공감) 순으로 · 로드맵에 올렸는지 한눈에 ── */
+function Ideas({ S, go }: { S: Studio; go: () => void }) {
+  const cms = useStore(s => s.cms), uid = useStore(s => s.uid), members = useStore(s => s.members), me = useStore(s => s.me)
+  const nav = useNav()
+  const roadFrom = new Set(roadOf(S).map(r => r.from).filter(Boolean))
+  const [f, setF] = useState<'open' | 'road'>('open')
+  const all = cms.filter(c => c.w === 'team:' + S.id && c.idea)
+  const L = all.filter(c => f === 'road' ? roadFrom.has(c.id) : !roadFrom.has(c.id)).sort((a, b) => Object.keys(b.ups || {}).length - Object.keys(a.ups || {}).length || b.at - a.at)
+  return (
+    <div className="px-5 pt-4">
+      <div className="idea-hero rise relative overflow-hidden rounded-[22px] p-4">
+        <span aria-hidden className="lg-blob" style={{ ['--a' as string]: '#FFC46B' }} />
+        <div className="relative flex items-center gap-3"><span className="grid size-11 place-items-center rounded-[14px] bg-[#FFC46B]/20 text-[#FFC46B]"><Ic n="idea" s={22} fill /></span>
+          <span className="min-w-0 flex-1"><b className="block text-[16px] font-black text-tx">아이디어 보드</b><small className="block text-[12.5px] leading-snug text-tx2">대화에서 전구를 켜고 보낸 글이 모여요. 공감이 많은 것부터 로드맵으로 옮겨요.</small></span></div>
+        <div className="relative mt-3 grid grid-cols-3 gap-2 text-center">{[['모인 아이디어', all.length], ['로드맵으로', all.filter(c => roadFrom.has(c.id)).length], ['내가 낸 것', all.filter(c => c.uid === uid).length]].map(([l, n]) => <span key={l as string} className="rounded-[12px] bg-bg/40 py-2"><b className="block text-[18px] font-black tabular-nums text-tx">{n}</b><small className="text-[11px] font-bold text-tx2">{l}</small></span>)}</div>
+      </div>
+      <div className="mt-3"><Seg size="sm" value={f} onChange={setF} options={[{ value: 'open', label: '아직 고민 중' }, { value: 'road', label: '로드맵에 올림' }]} /></div>
+      <div className="mt-3 flex flex-col gap-2">
+        {L.length ? L.map((c, i) => { const n = Object.keys(c.ups || {}).length, mine = !!(c.ups || {})[uid || ''], on = roadFrom.has(c.id); return (
+          <div key={c.id} className="card rise flex items-start gap-3 rounded-[18px] p-3.5" style={{ '--d': Math.min(i, 8) * 35 + 'ms' } as CSSProperties}>
+            <button type="button" aria-pressed={mine} aria-label="공감" onClick={() => { act.up(c); vib(5) }} className={cx('press flex w-11 shrink-0 flex-col items-center rounded-[12px] py-1.5 transition-colors', mine ? 'bg-[#FFC46B]/20 text-[#FFC46B]' : 'bg-fill text-tx2')}><Ic n="arrowUp" s={16} w={2.6} /><b className="text-[14px] font-black tabular-nums">{n}</b></button>
+            <span className="min-w-0 flex-1"><span className="block text-[14.5px] leading-snug text-tx">{c.t}</span><small className="mt-1 block text-[11.5px] text-tx3">{nickOf(members, c.uid, me)} · {ago(c.at)}</small>
+              {on ? <button type="button" onClick={() => nav.setSTab('road')} className="press mt-2 inline-flex h-8 items-center gap-1.5 rounded-ctl bg-ok/12 px-3 text-[12.5px] font-bold text-ok"><Ic n="check" s={13} w={2.8} />로드맵에 있어요<Ic n="chevR" s={13} /></button>
+                : <button type="button" onClick={() => { space.ideaToRoad(S.id, c); vib([6, 24, 10]) }} className="press mt-2 inline-flex h-8 items-center gap-1.5 rounded-ctl bg-accsoft px-3 text-[12.5px] font-bold text-acctx"><Ic n="road" s={14} />로드맵으로 옮기기</button>}</span>
+          </div>) })
+          : <div className="card flex flex-col items-center rounded-[22px] p-6 text-center"><Mascot kind="chat" size={84} mood="happy" /><b className="mt-2 text-[15.5px] text-tx">{f === 'open' ? '고민 중인 아이디어가 없어요' : '아직 로드맵에 올린 아이디어가 없어요'}</b><p className="mt-1 text-[13px] text-tx2">대화 입력창 왼쪽 전구를 켜고 보내면 여기에 모여요.</p><Btn v="soft" size="md" className="mt-3" icon={<Ic n="chat" s={15} />} onClick={go}>대화로 가기</Btn></div>}
+      </div>
     </div>
   )
 }

@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { space, useStore } from '@/lib/store'
 import { PHASE, ago, avg, dayLabel, fnum, nStars, nTesters, returning, roadOf, series, sumSeries, type Comment, type Phase, type Road, type Studio, type Work } from '@/lib/core'
-import { AppIcon, Avatar, Empty, FIELD, Seg, Select, cx, nickOf, vib } from '../kit'
+import { AppIcon, Avatar, Empty, FIELD, Seg, Select, Sort, cx, nickOf, vib } from '../kit'
 import { Ic } from '../icons'
+import { GlassLens } from '@/components/liquid-glass'
 import { useNav } from '../nav'
 import Head from '../shared/Head'
 import { NoStudio, StudioSwitch, useCur } from './common'
@@ -13,7 +14,7 @@ export default function Stats() {
   const cms = useStore(s => s.cms), works = useStore(s => s.works), uid = useStore(s => s.uid)
   const [v, setV] = useState<'stat' | 'fb'>('stat')
   useEffect(() => { const f = (e: Event) => setV((e as CustomEvent).detail); window.addEventListener('e3-stats', f); return () => window.removeEventListener('e3-stats', f) }, [])
-  if (!S) return <><Head title="분석" sub="E3 SPACE" /><NoStudio what="통계와 피드백" /></>
+  if (!S) return <><Head title="분석" /><NoStudio what="통계와 피드백" /></>
   const ids = new Set([...works.filter(w => w.studio === S.id).map(w => w.id), 'test:' + S.id])
   const nOpen = cms.filter(c => ids.has(c.w) && c.fb && c.st !== 'done' && c.uid !== uid).length
   return (
@@ -57,8 +58,12 @@ function Numbers({ S }: { S: Studio }) {
   const tests = roadOf(S).filter(x => x.st === 'test')
   return (
     <div className="mt-4 px-5">
-      {W.length > 1 && <div className="no-bar -mx-5 mb-3 flex gap-2 overflow-x-auto px-5">{[{ id: 'all', title: '전체' } as Work, ...W].map(w => (
-        <button key={w.id} type="button" onClick={() => { setPick(w.id); vib(5) }} className={cx('press flex h-9 shrink-0 items-center gap-1.5 rounded-ctl pl-1.5 pr-3 text-[13px] font-bold transition-colors duration-300', pick === w.id ? 'bg-acc text-white' : 'bg-fill text-tx2', w.id === 'all' && 'pl-3')}>{w.id !== 'all' && <AppIcon w={w} size={24} />}{w.title}</button>))}</div>}
+      {W.length > 1 && <div className="no-bar -mx-5 mb-3 overflow-x-auto px-5"><div role="tablist" aria-label="작품 고르기" data-glass-host="" className="relative isolate flex w-max gap-1 rounded-btn bg-fill p-1 ring-1 ring-line">
+        <GlassLens value={pick} />
+        {[{ id: 'all', title: '전체' } as Work, ...W].map(w => { const on = pick === w.id; return (
+          <button key={w.id} type="button" role="tab" aria-selected={on} onClick={() => { if (!on) { setPick(w.id); vib(5) } }} className={cx('relative flex h-9 shrink-0 items-center gap-1.5 rounded-ctl pl-1.5 pr-3 text-[13px] font-bold outline-none transition-colors duration-300', on ? 'text-tx [[data-glass-traveling]_&]:text-tx3' : 'text-tx3', w.id === 'all' && 'pl-3')}>
+            {on && <span data-glass-highlight="" className="seg-hl absolute inset-0 rounded-ctl [[data-glass-moving]_&]:opacity-0" />}
+            <span className="relative z-20 flex items-center gap-1.5">{w.id !== 'all' && <AppIcon w={w} size={24} />}{w.title}</span></button>) })}</div></div>}
       <div className="grid grid-cols-2 gap-2.5">
         {[{ l: '오늘 연 크루', n: today, ic: 'play', s: '한 사람 하루 한 번' }, { l: '최근 7일', n: wk, ic: 'calendar', s: prevWk ? (delta >= 0 ? '+' : '') + delta + '% · 지난주보다' : '지난주 기록 없음', up: delta >= 0 }, { l: '다시 찾은 크루', n: ret, ic: 'refresh', s: '이틀 이상 연 사람' }, { l: '평균 별점', n: star, d: 1, ic: 'star', s: rated.length ? '평가 ' + rated.reduce((a, w) => a + nStars(w), 0) + '개' : '아직 평가 없음' }].map((k, i) => (
           <div key={k.l} className="card rise rounded-card p-3.5" style={{ '--d': i * 45 + 'ms' } as CSSProperties}>
@@ -135,7 +140,7 @@ export function Feedback({ S }: { S: Studio }) {
           <span className="grid size-9 place-items-center rounded-ctl" style={{ color: T[k][1], background: T[k][1] + '22' }}><Ic n={T[k][2]} s={18} /></span>
           <span><b className="block text-[19px] font-black leading-none tabular-nums text-tx">{n(k)}</b><small className="text-[12px] font-bold text-tx2">{T[k][0]}</small></span>
         </button>))}</div>
-      <div className="mt-4 flex items-center justify-between px-5"><span className="text-[14px] font-bold text-tx2">{L.length}개</span><Select label="피드백 보기" value={v} onChange={setV} options={VIEW} /></div>
+      <div className="mt-4 flex items-center justify-between px-5"><span className="text-[14px] font-bold text-tx2">{L.length}개</span><Sort label="피드백 보기" value={v} onChange={setV} options={VIEW} /></div>
       <div className="mt-3 flex flex-col gap-2.5 px-5">
         {L.map((c, i) => <FbItem key={c.id} c={c} i={i} rd={c.rd ? roadOf(S).find(r => r.id === c.rd) : undefined} w={W.find(x => x.id === c.w)!} replies={cms.filter(r => r.re === c.id).sort((a, b) => a.at - b.at)} star={(W.find(x => x.id === c.w)?.stars || {})[c.uid]} />)}
         {!L.length && <Empty icon={v === 'open' ? 'inbox' : 'chat'} mood={v === 'open' ? 'happy' : 'calm'} t={v === 'open' ? '처리할 피드백이 없어요' : '여기엔 아직 없어요'} sub={v === 'open' ? '깔끔해요! 새 피드백이 오면 여기에 모여요.' : undefined} />}

@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 import type { Studio, Work } from '@/lib/core'
 
 export type StoreTab = 'today' | 'apps' | 'games' | 'search'
-export type SpaceTab = 'home' | 'works' | 'road' | 'team' | 'stats'
+export type SpaceTab = 'works' | 'road' | 'team' | 'stats'
 export type From = { from?: HTMLElement | null }
 /** 카드가 펼쳐지는 전환: 누른 카드의 자리 · 곡률 */
 export type Fr = { x: number; y: number; w: number; h: number; r: number }
@@ -17,6 +17,10 @@ export type Page =
   | { k: 'studio'; fresh?: boolean }
   | { k: 'help'; topic?: string }
   | { k: 'review' }
+  | { k: 'wallet'; tab?: 'tc' | 'dot' | 'pt'; fr?: Fr }
+  | { k: 'reward'; fr?: Fr; tab?: 'shop' | 'box' }
+  | { k: 't3admin'; tab?: 'items' | 'orders' | 'set' }
+  | { k: 'me'; fr?: Fr }
 export type Nav = {
   tab: StoreTab; stab: SpaceTab
   setTab: (t: StoreTab) => void

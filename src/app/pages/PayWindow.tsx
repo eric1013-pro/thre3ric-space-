@@ -6,7 +6,7 @@ import { act, getState, useStore } from '@/lib/store'
 import { tcOf } from '@/lib/core'
 import { AppIcon, Btn, Coin, SlideConfirm, cx } from '../kit'
 import { Ic } from '../icons'
-import { Wallet } from '../shared/Wallet'
+import { ChargeFlow } from '../shared/Wallet'
 
 const ALLOW = /^https:\/\/([a-z0-9-]+\.github\.io|overwatche3-6508d\.(web\.app|firebaseapp\.com))$/i
 
@@ -24,17 +24,17 @@ export default function PayWindow() {
   return (
     <div data-w="store" className="fixed inset-0 overflow-y-auto bg-bg px-5 pb-10 pt-[calc(var(--sat)+28px)]">
       <div className="mx-auto max-w-[420px]">
-        <p className="flex items-center gap-2 text-[12px] font-extrabold tracking-[0.1em] text-tx2"><Coin size={18} />THRE3RIC 트릭 코인 결제</p>
+        <p className="flex items-center gap-2 text-[12px] font-extrabold tracking-[0.1em] text-tx2"><Coin size={18} />THRE3RIC COIN 결제</p>
         {bad ? (
           <div className="card mt-5 rounded-card p-5 text-center"><Ic n="info" s={30} className="mx-auto text-bad" /><b className="mt-2 block text-[17px] text-tx">결제할 수 없는 요청이에요</b><p className="mt-1 text-[13.5px] text-tx2">{!okOrigin ? '알 수 없는 페이지에서 온 요청이에요.' : !w ? 'E3 STORE에 없는 작품이에요.' : '금액이 올바르지 않아요.'}</p><Btn v="fill" className="mt-4 w-full" onClick={() => finish(false)}>닫기</Btn></div>
         ) : (
           <div className="card rise mt-5 rounded-card p-5">
             <div className="flex items-center gap-3"><AppIcon w={w} size={56} /><span className="min-w-0"><b className="block truncate text-[18px] font-black text-tx">{item}</b><small className="text-[12.5px] text-tx2">{w!.title}</small></span></div>
             <p className="mt-3 rounded-[12px] bg-fill px-3 py-2 text-[12px] font-semibold text-tx2"><Ic n="globe" s={13} className="mr-1 inline" />요청한 곳 · <b className="text-tx">{o.replace(/^https:\/\//, '')}</b></p>
-            <div className="mt-3 flex items-center justify-between rounded-[14px] bg-fill px-4 py-3 text-[14px]"><span className="text-tx2">내 트릭 코인</span><b className={cx('flex items-center gap-1.5 tabular-nums', short ? 'text-bad' : 'text-tx')}><Coin size={16} />{tc.toLocaleString()} → {Math.max(0, tc - n).toLocaleString()}</b></div>
+            <div className="mt-3 flex items-center justify-between rounded-[14px] bg-fill px-4 py-3 text-[14px]"><span className="text-tx2">내 THRE3RIC COIN</span><b className={cx('flex items-center gap-1.5 tabular-nums', short ? 'text-bad' : 'text-tx')}><Coin size={16} />{tc.toLocaleString()} → {Math.max(0, tc - n).toLocaleString()}</b></div>
             <div className="mt-4">
               {st === 'done' ? <p className="swap-in flex items-center justify-center gap-2 py-3 text-[15px] font-black text-ok"><Ic n="check" s={18} w={2.8} />결제했어요 · 창이 닫혀요</p>
-                : short ? (charge ? <Wallet need={n} onDone={() => setCharge(false)} /> : <Btn v="soft" className="w-full" icon={<Coin size={16} />} onClick={() => setCharge(true)}>{n - tc} TC 모자라요 · 충전하기</Btn>)
+                : short ? (charge ? <ChargeFlow /> : <Btn v="soft" className="w-full" icon={<Coin size={16} />} onClick={() => setCharge(true)}>{n - tc} TC 모자라요 · 충전 요청</Btn>)
                 : <SlideConfirm okLabel="결제 완료" busyLabel="결제하는 중" onConfirm={async () => { const ok = await act.pay(w!, n, item); finish(!!ok) }}>{'밀어서 ' + n + ' TC 결제'}</SlideConfirm>}
             </div>
             {st === 'ask' && <Btn v="fill" size="md" className="mt-3 w-full" onClick={() => finish(false)}>취소</Btn>}
