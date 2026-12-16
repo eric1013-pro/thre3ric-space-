@@ -45,6 +45,18 @@ export function GCard({ children, className = '', tint = 0.42, blur = 4, style }
   return <GlassCard tint={tint} blur={blur} className={cx('g-card', className)} style={style}>{children}</GlassCard>
 }
 
+/** 큰 카드용 '진짜 탭'만 받기: 손가락이 8px 넘게 움직이면(스크롤) 누름 · 열기를 하지 않아요. 누름 효과는 손을 멈춘 뒤 90ms 지나야 보여요 */
+export function tapOnly(go: (e: { currentTarget: EventTarget | null }) => void) {
+  let x = 0, y = 0, moved = false, t: any = 0
+  return {
+    onPointerDown: (e: any) => { x = e.clientX; y = e.clientY; moved = false; const el = e.currentTarget as HTMLElement; clearTimeout(t); t = setTimeout(() => { if (!moved) el.classList.add('is-press') }, 90) },
+    onPointerMove: (e: any) => { if (!moved && Math.hypot(e.clientX - x, e.clientY - y) > 8) { moved = true; clearTimeout(t); (e.currentTarget as HTMLElement).classList.remove('is-press') } },
+    onPointerUp: (e: any) => { clearTimeout(t); (e.currentTarget as HTMLElement).classList.remove('is-press') },
+    onPointerCancel: (e: any) => { moved = true; clearTimeout(t); (e.currentTarget as HTMLElement).classList.remove('is-press') },
+    onClick: (e: any) => { if (moved) return; if ((e.target as HTMLElement).closest('button:not([role=button]), a')) return; go(e) },
+  }
+}
+
 /** 작품 표지 글리프: DKO와 같은 그림 (모르는 이모지는 그대로) */
 export function Gly({ e, className = '' }: { e?: string; className?: string }) {
   const g = e && (GLY as Record<string, string>)[e]
@@ -264,13 +276,18 @@ export function Select<T extends string>({ value, onChange, options, className =
     </>
   )
 }
-/** 정렬 고르기: Liquid Glass 키트의 GlassSelect (목록이 버튼에서 자라나와요) */
+/** 정렬 고르기: Liquid Glass 키트의 GlassSelect. 버튼 · 목록 모두 트릭 곡률(버튼 12 · 목록 18 · 칸 12)이고,
+ *  목록은 버튼과 같은 너비로 자라나와서 버튼 너비를 가장 긴 이름에 맞춰 둬요 (글자가 세로로 꺾이지 않게) */
 export function Sort<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: string }[]; label?: string }) {
+  const longest = Math.max(...options.map(o => [...o.label].reduce((n, ch) => n + (/[가-힣]/.test(ch) ? 14 : ch === ' ' ? 4.5 : 8.5), 0)))
+  const w = Math.round(longest + 62)
   return (
-    <span className="g-sel inline-flex">
-      <GlassSelect label={<span className="sr-only">{label || '정렬'}</span>} value={value} onValueChange={v => { if (v) { vib(5); onChange(v as T) } }} className="!w-auto !gap-0"
-        options={options.map(o => ({ value: o.value, label: <span className="flex items-center gap-2">{o.icon && <Ic n={o.icon} s={15} />}{o.label}</span> }))} />
-    </span>
+    <GlassSelect label={<span className="sr-only">{label || '정렬'}</span>} value={value} onValueChange={v => { if (v) { vib(5); onChange(v as T) } }} className="!w-auto !gap-0"
+      triggerStyle={{ width: w }}
+      triggerClassName="flex h-[38px] cursor-pointer items-center justify-between gap-2 rounded-[12px] border border-line bg-card/70 pl-3.5 pr-3 text-[13.5px] font-bold whitespace-nowrap text-tx outline-none select-none focus-visible:ring-2 focus-visible:ring-acc data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-[#0A1F44]"
+      contentClassName="rounded-[18px] p-1.5 text-[14px] text-tx outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-[#0A1F44]"
+      itemClassName="relative flex h-10 cursor-pointer items-center whitespace-nowrap rounded-[12px] px-3 font-semibold outline-none select-none data-[highlighted]:bg-white/10 data-[selected]:font-extrabold data-[selected]:text-acctx"
+      options={options.map(o => ({ value: o.value, label: <span className="flex items-center gap-2 whitespace-nowrap">{o.icon && <Ic n={o.icon} s={15} className="shrink-0" />}{o.label}</span> }))} />
   )
 }
 function SelectList({ options, value, onPick }: { options: { value: string; label: string; icon?: string }[]; value: string; onPick: (v: string) => void }) {

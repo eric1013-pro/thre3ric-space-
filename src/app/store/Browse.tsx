@@ -29,7 +29,7 @@ function Chips({ value, onChange, options }: { value: string; onChange: (v: stri
     if (x < sl + 24 || x + w > sl + vw - 24) r.scrollTo({ left: x - vw / 2 + w / 2, behavior: 'smooth' })
   }, [value])
   return (
-    <div ref={row} className="no-bar -mt-1 overflow-x-auto overscroll-x-contain px-5 pb-2 pt-1">
+    <div ref={row} className="cat-row no-bar -mt-1 overflow-x-auto overflow-y-hidden overscroll-x-contain px-5 pb-3 pt-2">
       <div role="tablist" aria-label="분류" data-glass-host="" className="cat-track relative isolate flex w-max gap-2 py-[3px]">
         <GlassLens value={value} />
         {options.map((o, i) => {

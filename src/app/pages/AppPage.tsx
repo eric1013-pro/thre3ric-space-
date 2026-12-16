@@ -158,7 +158,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
       {/* 평가 및 리뷰 */}
       <section className="mt-10 px-5">
         <div className="mb-3 flex items-end justify-between"><h2 className="text-[21px] font-extrabold text-tx">{w.off ? '크루 한마디' : '평가 및 리뷰'}</h2>
-          <button type="button" onClick={e => write('review', e.currentTarget)} className="btn sm btn-soft"><Ic n="edit" s={15} />{myReview ? '내 리뷰 고치기' : '리뷰 쓰기'}</button></div>
+          <Btn v="acc" size="md" className="act-btn !h-[38px] !rounded-[12px] !px-3.5 !text-[13.5px]" label={myReview ? '내 리뷰 고치기' : '리뷰 쓰기'} onClick={(e: any) => write('review', e.currentTarget)} icon={<Ic n={myReview ? 'edit' : 'plus'} s={17} w={2.5} />}>{myReview ? '고치기' : '리뷰'}</Btn></div>
         {!w.off && <><div className="flex items-center gap-5">
           <div className="text-center"><b className="block text-[54px] font-black leading-none tracking-[-0.04em] text-tx">{nStars(w) ? avg(w).toFixed(1) : '–'}</b><span className="text-[12.5px] font-semibold text-tx2">5점 만점 · {nStars(w)}명</span></div>
           <div className="flex flex-1 flex-col gap-1">{dist.map((n, i) => (
@@ -181,7 +181,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
         <div className="mb-3 flex items-center justify-between gap-2"><h2 className="min-w-0 truncate text-[21px] font-extrabold text-tx">피드백 <small className="text-[14px] font-bold text-tx3">{nFbOpen}개 열림</small></h2>
           <span className="flex shrink-0 items-center gap-2">
             {cms.some(x => x.w === w.id && x.fb) && <Sort label="피드백 보기" value={fbView} onChange={setFbView} options={[{ value: 'top', label: '공감 많은 순', icon: 'arrowUp' }, { value: 'new', label: '최신순', icon: 'clock' }, { value: 'bug', label: '버그만', icon: 'flag' }, { value: 'idea', label: '제안만', icon: 'idea' }, { value: 'love', label: '칭찬만', icon: 'heart' }]} />}
-            <Btn v="acc" size="md" square label="피드백 남기기" className="!h-[38px] !w-[38px] fb-plus" onClick={(e: any) => write('fb', e.currentTarget)} icon={<Ic n="plus" s={19} w={2.6} />} />
+            <Btn v="acc" size="md" className="act-btn !h-[38px] !rounded-[12px] !px-3.5 !text-[13.5px]" label="피드백 남기기" onClick={(e: any) => write('fb', e.currentTarget)} icon={<Ic n="plus" s={17} w={2.5} />}>피드백</Btn>
           </span></div>
         <div className="flex flex-col gap-2">
           {fbs.length ? fbs.slice(0, 5).map((x, i) => {

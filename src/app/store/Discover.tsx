@@ -3,7 +3,7 @@ import { type CSSProperties } from 'react'
 import { act, useStore } from '@/lib/store'
 import { ago, isOrig, catL, day, pick, rank, recruiting, roadPub, studioScore, type Studio, type Work } from '@/lib/core'
 import { E3Mark } from '@/brand/Wordmark'
-import { AppIcon, AppRow, Btn, Empty, GCard, GetPill, Gly, Img, SectionHead, StudioLogo, cx, vib } from '../kit'
+import { AppIcon, AppRow, Btn, Empty, GCard, GetPill, Gly, Img, SectionHead, StudioLogo, cx, tapOnly, vib } from '../kit'
 import { Ic } from '../icons'
 import { RoadCard } from '../shared/Road'
 import { NewsCard, newsOf } from '../shared/News'
@@ -122,7 +122,7 @@ function Hero({ w }: { w: Work }) {
   const C = (w.cover && w.cover.c) || ['#5BAFF9', '#0A1F44']
   return (
     <div className="rise px-5" style={{ '--d': '60ms' } as CSSProperties}>
-      <div role="button" tabIndex={0} onClick={e => nav.openApp(w, { from: e.currentTarget })} onKeyDown={e => e.key === 'Enter' && nav.openApp(w, { from: e.currentTarget })} className="press-soft rim relative h-[452px] cursor-pointer overflow-hidden rounded-hero shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)]" style={{ background: C[1] }}>
+      <div role="button" tabIndex={0} {...tapOnly(e => nav.openApp(w, { from: e.currentTarget as HTMLElement }))} onKeyDown={e => e.key === 'Enter' && nav.openApp(w, { from: e.currentTarget })} className="hero-card rim relative h-[452px] cursor-pointer overflow-hidden rounded-hero shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)]" style={{ background: C[1] }}>
         <HeroBg kind={look.today} img={look.todayImg} c={C} />
         <span aria-hidden className="hero-gly absolute right-6 top-[124px] text-[116px] text-white drop-shadow-[0_18px_30px_rgba(2,16,36,.35)]"><Gly e={w.cover && w.cover.e} /></span>
         <div className="absolute left-6 top-6 max-w-[62%] text-left">

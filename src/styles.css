@@ -165,10 +165,10 @@ html.playing .tabbar, html.in-page .tabbar { transform: translateY(140%); opacit
 .tb-i .tb-l { transition: opacity .25s ease, max-height .4s var(--swift), margin .4s var(--swift); max-height: 14px; overflow: hidden; }
 /* 스크롤하면 작아져요: 지금 탭 하나만 남고 글자가 숨어요 (올리거나 누르면 다시 펴져요) */
 .tbn .tb[role=tablist] { max-width: var(--tbw, 480px); }
-.tb.mini { max-width: 76px !important; }
+.tb.mini { max-width: 56px !important; gap: 0 !important; }
 .tb-i { overflow: hidden; }
-.tb.mini .tb-i:not([aria-selected=true]) { flex: 0 0 0px; opacity: 0; pointer-events: none; }
-.tb.mini .tb-i[aria-selected=true] { flex: 0 0 66px; }
+.tb.mini .tb-i:not([aria-selected=true]) { flex: 0 0 0px; min-width: 0; padding: 0; margin: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.tb.mini .tb-i[aria-selected=true] { flex: 0 0 46px; min-width: 0; }
 .tb.mini .tb-i { height: 46px !important; }
 .tb.mini .tb-l { opacity: 0; max-height: 0; margin-top: -3px; }
 .tb-side { width: 64px; height: 64px; transition: width .5s var(--swift), height .5s var(--swift), transform .5s var(--swift), opacity .3s, background-color .6s ease; }
@@ -506,12 +506,7 @@ input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; 
 .buy-hero .lg-blob { opacity: .55; }
 .buy-hero.is-done { box-shadow: inset 0 0 0 2px rgba(47,191,113,.55); }
 
-/* ═══ 정렬 (GlassSelect) · 트릭 곡률로 ═══ */
-.g-sel [data-glass-host] { height: 38px !important; border-radius: 12px !important; padding-left: 13px !important; padding-right: 10px !important; gap: 8px; font-size: 13.5px !important; font-weight: 700 !important; color: var(--c-tx) !important; border-color: var(--c-line) !important; background: color-mix(in oklab, var(--c-card) 70%, transparent) !important; }
-.g-sel [data-glass-host] svg { color: var(--c-acctx); opacity: 1 !important; }
-[data-glass-popup] { border-radius: 20px !important; }
-[data-glass-popup] [role=option] { border-radius: 13px !important; font-weight: 600; }
-[data-glass-popup] [role=option][data-selected] { color: var(--c-acctx); }
+
 
 .share-prev { background: linear-gradient(135deg, color-mix(in oklab, var(--c-acc) 14%, var(--c-card)), var(--c-card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c-acc) 22%, transparent); }
 
@@ -521,3 +516,12 @@ input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; 
 .idea-hero { background: linear-gradient(135deg, color-mix(in oklab, #FFC46B 14%, var(--c-card)), var(--c-card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, #FFC46B 20%, transparent); isolation: isolate; }
 .idea-hero .lg-blob { opacity: .16; right: -50px; top: -60px; }
 .idea-hero > div { z-index: 1; }
+
+/* 큰 카드: 스크롤 중엔 눌리지 않고, 멈춰서 누를 때만 살짝 */
+.hero-card { touch-action: pan-y; transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
+.hero-card.is-press { transform: scale(.985); transition-duration: .2s; }
+/* 분류 칩 줄: 가로로만 움직여요 (세로 튐 없음) */
+.cat-row { overscroll-behavior-y: none; touch-action: pan-x pan-y; }
+.cat-row > [role=tablist] { contain: layout; }
+/* 리뷰 · 피드백 버튼: 같은 파란 유리 · 트릭 곡률 */
+.act-btn { box-shadow: 0 8px 20px -12px #2F8CF0; }

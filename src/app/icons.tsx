@@ -101,7 +101,7 @@ const D: Record<string, (p: P) => ReactNode> = {
   arrowDown: () => <path d="M12 5v14M6 13l6 6 6-6" />,
   crown: ({ f }) => <><path d="M4 8.5l4 3.5 4-6 4 6 4-3.5-1.6 9.5H5.6z" fill={F(f)} /><path d="M6 20h12" /></>,
   store: ({ f }) => <><path d="M4.5 9.5h15V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z" fill={F(f)} /><path d="M3.5 9.5 5.3 4.5h13.4l1.8 5M9.5 20v-5h5v5" {...(f ? CUT : {})} /></>,
-  orbit: ({ f }) => <><circle cx="12" cy="12" r="3.4" fill={F(f)} /><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(-24 12 12)" /></>,
+  orbit: ({ f }) => <><defs><clipPath id="ic-orb-cut"><path clipRule="evenodd" d="M-2-2H26V26H-2ZM12 13.2m-6.7 0a6.7 6.7 0 1 0 13.4 0a6.7 6.7 0 1 0-13.4 0Z" /></clipPath></defs><circle cx="12" cy="13.2" r="5.1" fill={F(f)} /><g transform="rotate(-18 12 13.2)"><ellipse cx="12" cy="13.2" rx="10" ry="3.3" clipPath="url(#ic-orb-cut)" /><path d="M2 13.2a10 3.3 0 0 0 20 0" /></g><path d="M5.2 2.6v3.2M3.6 4.2h3.2" strokeWidth={1.6} /></>,
   collab: ({ f }) => <><circle cx="8.5" cy="9" r="3.2" fill={F(f)} /><circle cx="15.5" cy="9" r="3.2" fill={F(f)} /><path d="M3.5 19c.6-2.8 2.6-4.5 5-4.5 1.4 0 2.6.5 3.5 1.4.9-.9 2.1-1.4 3.5-1.4 2.4 0 4.4 1.7 5 4.5" /></>,
   coin: () => <><circle cx="12" cy="12" r="8.3" /><path d="M9.5 8h2.6a4 4 0 0 1 0 8H9.5z" /></>,
   layers: () => <><path d="M12 4 3.5 8.5 12 13l8.5-4.5z" /><path d="M3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5" /></>,
